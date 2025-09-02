@@ -1,4 +1,4 @@
-# simple app.py to get started
+# simple backend.py to get started
 from flask import Flask, jsonify
 app = Flask(__name__)
 
