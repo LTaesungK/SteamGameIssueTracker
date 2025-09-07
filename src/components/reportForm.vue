@@ -10,7 +10,7 @@
         type="text"
         label="Issue Title"
         name="title"
-        placeholder="Enter a brief title for your issue"
+        placeholder="Enter a brief title"
         validation="required|matches:/^[A-Za-z0-9 ]+$/|length:10,50"
         />
 
