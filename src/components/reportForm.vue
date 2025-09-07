@@ -1,6 +1,9 @@
 <template>
 <div>
-    <FormKit type="form" :value="formData" @submit="handleSubmit">
+    <FormKit 
+    type="form" 
+    :value="formData"
+    @submit="handleSubmit">
 
         <FormKit 
         type="text"
@@ -53,7 +56,7 @@ const formData = ref({
 
 async function handleSubmit(data) {
     await console.log(data)
-    // send data to API
+    // send data to backend API
 }
 
 </script>
