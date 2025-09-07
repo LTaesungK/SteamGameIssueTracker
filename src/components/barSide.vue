@@ -11,7 +11,7 @@
 
         </div>
 
-        <h3>Menu</h3>
+        <h3>MENU</h3>
         <div class="menu">
             <router-link class="button" to ="/">
                 <span class="material-icons">home</span>
@@ -52,6 +52,8 @@ aside {
     min-height: 100vh;
     overflow: hidden;
     padding : 1rem;
+    position: absolute;
+    z-index: 99;
 
 
 

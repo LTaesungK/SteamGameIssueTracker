@@ -11,5 +11,13 @@
 
 
 <style lang="scss">
-
+.about-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding-top: 1rem;
+    position: relative;
+    z-index: 1;
+}
 </style>
