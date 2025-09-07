@@ -38,4 +38,11 @@ import reportForm from '../components/reportForm.vue'
     max-width: 100%;
 }
 
+@media (max-width: 768px) {
+    .form-container > * {
+        width: 90%;
+    }
+
+}
+
 </style>
