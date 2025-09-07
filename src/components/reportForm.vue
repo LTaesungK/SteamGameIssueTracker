@@ -1,47 +1,60 @@
 <template>
 <div>
-    <FormKit 
-    type="text"
-    label="Issue Title"
-    name="title"
-    placeholder="Enter a brief title for your issue"
-    validation="required|matches:/^[A-Za-z0-9 ]+$/|length:10,50"
-    />
+    <FormKit type="form" :value="formData" @submit="handleSubmit">
 
-    <FormKit 
-    type="select"
-    label="Bug Type"
-    name="bugType"
-    placeholder="Select bug type"
-    validation="required"
-    :options="[
-        { value: 'AUDIO', label: 'Audio', name: 'audio' },
-        { value: 'CRASH', label: 'Crash', name: 'crash' },
-        { value: 'GAMEPLAY', label: 'Gameplay', name: 'gameplay' },
-        { value: 'GRAPHICAL', label: 'Graphical', name: 'graphical' },
-        { value: 'PERFORMANCE', label: 'Performance', name: 'performance' },
-        { value: 'OTHER', label: 'Other', name: 'other' }
-    ]"    
-        
-    />
+        <FormKit 
+        type="text"
+        label="Issue Title"
+        name="title"
+        placeholder="Enter a brief title for your issue"
+        validation="required|matches:/^[A-Za-z0-9 ]+$/|length:10,50"
+        />
 
-    <FormKit 
-    type="textarea" 
-    label="Steps to Recreate"
-    name="description"
-    placeholder="List the steps to recreate the issue in detail"
-    validation="required|length:10,500"
-        rows="10"
-    />
+        <FormKit 
+        type="select"
+        label="Bug Type"
+        name="bugType"
+        placeholder="Select bug type"
+        validation="required"
+        :options="[
+            { value: 'AUDIO', label: 'Audio', name: 'audio' },
+            { value: 'CRASH', label: 'Crash', name: 'crash' },
+            { value: 'GAMEPLAY', label: 'Gameplay', name: 'gameplay' },
+            { value: 'GRAPHICAL', label: 'Graphical', name: 'graphical' },
+            { value: 'PERFORMANCE', label: 'Performance', name: 'performance' },
+            { value: 'OTHER', label: 'Other', name: 'other' }
+        ]"    
+            
+        />
 
+        <FormKit 
+        type="textarea" 
+        label="Steps to Recreate"
+        name="description"
+        placeholder="List the steps to recreate the issue in detail"
+        validation="required|length:10,500"
+            rows="10"
+        />
 
-    <FormKit type="submit" label="Submit Report"></FormKit>
+    </FormKit>
 
 </div>
 
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
+const formData = ref({
+    title: '',
+    bugType: '',
+    description: ''
+})
+
+async function handleSubmit(data) {
+    await console.log(data)
+    // send data to API
+}
 
 </script>
 
@@ -58,7 +71,7 @@
   color: white !important;
 }
 
-:deep(textarea) {
+.formkit-outer[data-type="textarea"] .formkit-input {
   resize: none !important;
 }
 

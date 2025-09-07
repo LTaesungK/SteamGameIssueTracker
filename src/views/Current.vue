@@ -1,6 +1,6 @@
 <template>
     <main class="current-reports-page">
-        <h1 class="centered-title">Submit Your Reports</h1>
+        <h1 class="centered-title">Submit Your Report</h1>
         <div class="form-container">
             <report-form />
         </div>
