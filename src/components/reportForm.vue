@@ -1,6 +1,7 @@
 <template>
 <div>
-    <FormKit 
+    <FormKit
+    :key="formKey" 
     type="form" 
     :value="formData"
     @submit="handleSubmit">
@@ -48,15 +49,32 @@
 <script setup>
 import { ref } from 'vue'
 
+const API = 'http://localhost:5000/api/report'
 const formData = ref({
     title: '',
     bugType: '',
     description: ''
 })
 
+const formKey = ref(0)
+
 async function handleSubmit(data) {
-    await console.log(data)
-    // send data to backend API
+    try {
+        const response = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        if (!response.ok) {
+            throw new Error('Failed to submit report')
+        }
+        alert('Report submitted successfully!')
+        formData.value = { title: '', bugType: '', description: '' }
+        formKey.value++
+    } catch (error) {
+        alert(error.message)
+    }
+    // this thing sends data to backend API
 }
 
 </script>
