@@ -2,47 +2,44 @@
 
   <main class="home-page">
         <h1>Home</h1>
-        <p>Display Number of Bugs By Type here</p>
-        <p>Steam Login Button Here</p>
-
+        <p>All Incoming Bug Reports</p>
         <div class="submissions-columns">
+        <div class="column">
+          <div
+            v-for="submission in column1"
+            :key="submission.id"
+            class="submission-card"
+            >
+            <h2>{{ submission.title }}</h2>
+            <span class="tag">{{ submission.tag }}</span>
+            <p>{{ submission.body }}</p>
+          </div>
+        </div>
 
-      <div class="column">
-        <div
-          v-for="submission in column1"
-          :key="submission.id"
-          class="submission-card"
-          >
-          <h2>{{ submission.title }}</h2>
-          <span class="tag">{{ submission.tag }}</span>
-          <p>{{ submission.body }}</p>
+        <div class="column">
+          <div
+            v-for="submission in column2"
+            :key="submission.id"
+            class="submission-card"
+            >
+            <h2>{{ submission.title }}</h2>
+            <span class="tag">{{ submission.tag }}</span>
+            <p>{{ submission.body }}</p>
+          </div>
+        </div>
+
+        <div class="column">
+          <div
+            v-for="submission in column3"
+            :key="submission.id"
+            class="submission-card"
+            >
+            <h2>{{ submission.title }}</h2>
+            <span class="tag">{{ submission.tag }}</span>
+            <p>{{ submission.body }}</p>
+          </div>
         </div>
       </div>
-
-      <div class="column">
-        <div
-          v-for="submission in column2"
-          :key="submission.id"
-          class="submission-card"
-          >
-          <h2>{{ submission.title }}</h2>
-          <span class="tag">{{ submission.tag }}</span>
-          <p>{{ submission.body }}</p>
-        </div>
-      </div>
-
-      <div class="column">
-        <div
-          v-for="submission in column3"
-          :key="submission.id"
-          class="submission-card"
-          >
-          <h2>{{ submission.title }}</h2>
-          <span class="tag">{{ submission.tag }}</span>
-          <p>{{ submission.body }}</p>
-        </div>
-      </div>
-    </div>
   </main>
   
 </template>

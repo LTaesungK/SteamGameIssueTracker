@@ -42,8 +42,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.nav { display:flex; align-items:center; gap:12px; padding:14px 18px; margin-bottom:16px;
-       background:#0b0f19; color:#e5e7eb; border:2px solid #10b981; border-radius:12px; }
+.nav { display:flex; align-items:center; gap:12px; padding:14px 18px; margin-bottom:0px;
+       background:#0b0f19; color:#e5e7eb; border:2px solid #10b981; border-radius:0px; }
 .brand { font-weight:800; }
 .spacer { flex:1; }
 .user { display:flex; align-items:center; gap:.6rem; }
