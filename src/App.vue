@@ -24,58 +24,47 @@ import barSide from './components/barSide.vue'
 </script>
 
 <style lang="scss">
-/* ------- globals / variables ------- */
 :root {
   --sidebar-width: 300px;
-
+  --light: #e0e0e0;
+  --primary: #666;
   color-scheme: light dark;
-  color: rgba(255,255,255,0.87);
+  color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
 
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  margin : 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 
-/* ------- page layout ------- */
-.layout {
+}
+
+button { 
+  cursor: pointer;
+  background: none;
+  border: none;
+  outline: none;  
+}
+
+.app {
   display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
+  
+  .main-content {
+    flex: 1 1 0;
+    padding: 2rem;
 
-/* navbar stays at top of scroll without overlapping */
-.navbar-wrapper {
-  position: sticky;     /* stays at top while scrolling */
-  top: 0;
-  z-index: 10;
-  background: #0b0f19;  /* give it a solid bg so it’s visible */
-  border-bottom: 1px solid #374151;
-}
+    @media (max-width: 768px) {
+      padding-left: 6rem;
+    }
 
-/* two-column body */
-.body {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;        /* allow children to shrink properly */
-}
+  }
 
-/* sidebar column: fixed width (NOT position:fixed) */
-.sidebar {
-  flex: 0 0 var(--sidebar-width);
-  width: var(--sidebar-width);
-  min-width: var(--sidebar-width);
-  background: #1f2937;  /* subtle dark bg so you can see it */
-  /* optional: add scroll if your sidebar is tall */
-  overflow-y: auto;
-}
-
-/* main content takes remaining width */
-.main-content {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 1.5rem;
 }
 </style>
