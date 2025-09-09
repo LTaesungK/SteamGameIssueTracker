@@ -67,10 +67,18 @@ const formKey = ref(0)
 
 async function handleSubmit(data) {
     try {
+        // Add steamId and displayName to the report data
+        const profile = user.value?.profile || {}
+        const payload = {
+            ...data,
+            id: user.value?.steamId || '',
+            displayName: profile.displayName || '',
+            date: new Date().toISOString().slice(0,10)
+        }
         const response = await fetch(API, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
+            body: JSON.stringify(payload)
         })
         if (!response.ok) {
             throw new Error('Failed to submit report')
