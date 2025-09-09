@@ -11,28 +11,27 @@
 
         </div>
 
-        <h3>MENU</h3>
+        <h3>Administrator Menu</h3>
         <div class="menu">
             <router-link class="button" to ="/">
                 <span class="material-icons">home</span>
-                <span class="text">Home</span>
+                <span class="text">Report Dashboard</span>
             </router-link>
-            
+
             <router-link class="button" to ="/infographics">
                 <span class="material-icons">insert_chart</span>
                 <span class="text">Infographics</span>
             </router-link>
 
             <router-link class="button" to ="/current">
-                <span class="material-icons">bug_report</span>
-                <span class="text">Reports</span>
+                <span class="material-icons">add_task</span>
+                <span class="text">Create Report</span>
             </router-link>
 
             <router-link class="button" to ="/about">
                 <span class="material-icons">contact_page</span>
-                <span class="text">About</span>
+                <span class="text">Game Profile</span>
             </router-link>
-
         </div>
     </aside>
 </template>
