@@ -65,6 +65,7 @@ const formData = ref({
 })
 
 const formKey = ref(0)
+const emit = defineEmits(['success', 'failure'])
 
 async function handleSubmit(data) {
     try {
@@ -85,9 +86,9 @@ async function handleSubmit(data) {
         }
         formData.value = { title: '', bugType: '', description: '' }
         formKey.value++
-        alert('Report submitted successfully!')
+        emit('success')
     } catch (error) {
-        alert('Error submitting report: ' + error.message)
+        emit('failure')
     }
 }
 </script>
