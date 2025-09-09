@@ -17,6 +17,11 @@
                 <span class="material-icons">home</span>
                 <span class="text">Home</span>
             </router-link>
+            
+            <router-link class="button" to ="/infographics">
+                <span class="material-icons">insert_chart</span>
+                <span class="text">Infographics</span>
+            </router-link>
 
             <router-link class="button" to ="/current">
                 <span class="material-icons">bug_report</span>
