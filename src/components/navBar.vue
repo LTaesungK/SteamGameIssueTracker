@@ -5,38 +5,44 @@
     <div v-if="user" class="user">
       <img :src="user.profile?.photos?.[2]?.value || user.profile?.avatarfull" class="avatar" alt="avatar" />
       <span class="name">{{ user.profile?.displayName || user.profile?.personaname }}</span>
-      <button class="btn outline" @click="doLogout">Log out</button>
+      <button class="btn outline" @click="handleLogout">Log out</button>
     </div>
     <button v-else class="btn steam" @click="loginWithSteam">Login with Steam</button>
   </header>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useAuth } from '../stores/auth.js'
+import { useRouter } from 'vue-router'
 
-const user = ref(null) // 👈 define it
+const { user, setLogin, logout } = useAuth()
+const router = useRouter()
 
 const loginWithSteam = () => {
   window.location.href = 'http://localhost:3000/auth/steam'
 }
 
-import { useRouter } from 'vue-router'
-const router = useRouter()
-
-const doLogout = async () => {
-  await fetch('http://localhost:3000/logout', { method: 'POST', credentials: 'include' })
-  user.value = null
-  router.push('/logout')   // 👈 navigate using the router
+const handleLogout = async () => {
+  await fetch('http://localhost:3000/logout', {
+    method: 'POST',
+    credentials: 'include'
+  })
+  logout()
+  router.push('/logout')
 }
 
-
-
+import { onMounted } from 'vue'
 onMounted(async () => {
   try {
     const res = await fetch('http://localhost:3000/me', { credentials: 'include' })
-    user.value = res.ok ? (await res.json()).user : null
+    if (res.ok) {
+      const data = await res.json()
+      setLogin(data.user.steamId, data.user.profile)
+    } else {
+      logout()
+    }
   } catch {
-    user.value = null
+    logout()
   }
 })
 </script>
