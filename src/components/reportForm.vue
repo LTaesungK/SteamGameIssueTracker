@@ -36,7 +36,7 @@
           label="Steps to Recreate"
           name="description"
           placeholder="List the steps to recreate the issue in detail"
-          validation="required|length:10,500"
+          validation="required|length:1,500"
           rows="10"
         />
 
@@ -53,6 +53,7 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../stores/auth.js'
 
+
 const { user } = useAuth()
 const isLoggedIn = computed(() => !!user.value)
 
@@ -67,7 +68,6 @@ const formKey = ref(0)
 
 async function handleSubmit(data) {
     try {
-        // Add steamId and displayName to the report data
         const profile = user.value?.profile || {}
         const payload = {
             ...data,
@@ -83,11 +83,11 @@ async function handleSubmit(data) {
         if (!response.ok) {
             throw new Error('Failed to submit report')
         }
-        alert('Report submitted successfully!')
         formData.value = { title: '', bugType: '', description: '' }
         formKey.value++
+        alert('Report submitted successfully!')
     } catch (error) {
-        alert(error.message)
+        alert('Error submitting report: ' + error.message)
     }
 }
 </script>

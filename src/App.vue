@@ -1,11 +1,11 @@
 <template>
   <div class="layout">
-    <!-- Top navbar -->
+    
     <div class="navbar-wrapper">
       <navBar />
     </div>
 
-    <!-- Body: sidebar on the left, content on the right -->
+    
     <div class="body">
       <aside class="sidebar">
         <barSide />
