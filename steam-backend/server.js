@@ -54,6 +54,7 @@ app.get("/auth/steam/return",
   passport.authenticate("steam", { failureRedirect: "/" }),
   (req, res) => {
     // req.user = { steamId, profile }
+     console.log("User logged in:", req.user);
     res.redirect(`${VUE_ORIGIN}/login-success`);
   }
 );

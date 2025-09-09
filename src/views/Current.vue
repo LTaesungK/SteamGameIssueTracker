@@ -8,7 +8,10 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import reportForm from '../components/reportForm.vue'
+
+
 </script>
 
 <style lang="scss" scoped>
@@ -42,7 +45,5 @@ import reportForm from '../components/reportForm.vue'
     .form-container > * {
         width: 90%;
     }
-
 }
-
 </style>
