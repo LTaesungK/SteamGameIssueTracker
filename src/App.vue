@@ -1,20 +1,27 @@
 <template>
-  <div class="app">
-    <barSide />
-
-    <div class="main-content">
-    <router-view />
+  <div class="layout">
+    <!-- Top navbar -->
+    <div class="navbar-wrapper">
+      <navBar />
     </div>
- 
+
+    <!-- Body: sidebar on the left, content on the right -->
+    <div class="body">
+      <aside class="sidebar">
+        <barSide />
+      </aside>
+
+      <main class="main-content">
+        <router-view />
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
-
+import navBar from './components/navBar.vue'
 import barSide from './components/barSide.vue'
-
 </script>
-
 
 <style lang="scss">
 :root {

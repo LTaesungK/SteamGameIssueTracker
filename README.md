@@ -30,5 +30,3 @@ Integrations:
   Google Authenticator / TOTP (MFA)
 Visualisations: Chart.js or D3.js
 
-
-Hello - thomas
