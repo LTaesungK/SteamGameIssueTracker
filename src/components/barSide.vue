@@ -56,7 +56,7 @@ aside {
     min-height: 100vh;
     overflow: hidden;
     padding : 1rem;
-    position: fixed;
+    position: absolute;
     z-index: 99;
 
 
