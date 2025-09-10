@@ -4,22 +4,20 @@
         <div class="form-container">
             <report-form v-if="!showPopup" @success="showPopupMsg('success')" @failure="showPopupMsg('error')" />
         </div>
-        <ReportPopup v-if="showPopup" :type="popupType" :message="popupMsg" @close="showPopup = false" />
+        <reportPopup v-if="showPopup" :type="popupType" @close="showPopup = false" />
     </main>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import reportForm from '../components/reportForm.vue'
-import ReportPopup from '../components/ReportPopup.vue'
+import reportPopup from '../components/reportPopup.vue'
 
 const showPopup = ref(false)
 const popupType = ref('success')
-const popupMsg = ref('')
 
-function showPopupMsg(type, msg) {
+function showPopupMsg(type) {
     popupType.value = type
-    popupMsg.value = msg
     showPopup.value = true
 }
 </script>
