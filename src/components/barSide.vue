@@ -156,12 +156,13 @@ aside {
             text-transform: uppercase;
         }
     }
-@media (max-width: 768px) {
+    @media (max-width: 768px) {
         position: absolute;
         z-index: 99;
 
     
+    }
 }
-}
+
 
 </style>
