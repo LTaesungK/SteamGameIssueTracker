@@ -2,13 +2,24 @@
     <main class="current-reports-page">
         <h1 class="centered-title">Submit Your Report</h1>
         <div class="form-container">
-            <report-form />
+            <report-form v-if="!showPopup" @success="showPopupMsg('success')" @failure="showPopupMsg('error')" />
         </div>
+        <reportPopup v-if="showPopup" :type="popupType" @close="showPopup = false" />
     </main>
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import reportForm from '../components/reportForm.vue'
+import reportPopup from '../components/reportPopup.vue'
+
+const showPopup = ref(false)
+const popupType = ref('success')
+
+function showPopupMsg(type) {
+    popupType.value = type
+    showPopup.value = true
+}
 </script>
 
 <style lang="scss" scoped>
@@ -42,7 +53,5 @@ import reportForm from '../components/reportForm.vue'
     .form-container > * {
         width: 90%;
     }
-
 }
-
 </style>
