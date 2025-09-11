@@ -115,4 +115,12 @@ async function handleSubmit(data) {
 .formkit-outer[data-type="textarea"] .formkit-input {
   resize: none !important;
 }
+
+@media (max-width: 768px) {
+  .login-warning {
+    font-size: 0.7rem;
+    margin-bottom: 1rem;
+  }
+}
+
 </style>

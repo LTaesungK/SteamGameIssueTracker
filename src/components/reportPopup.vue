@@ -16,7 +16,8 @@ defineProps(['type'])
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  min-width: 300px;
+  width: 100%;
+  max-width: 300px;
   background: #333;
   color: #fff;
   border-radius: 12px;
@@ -41,4 +42,11 @@ button {
   transition: border-color 0.25s;
 }
 
+@media(max-width: 786px) {
+  .popup {
+    width: 50%;
+    padding: 1rem;
+    
+}
+}
 </style>

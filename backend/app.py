@@ -63,6 +63,18 @@ def report_bug():
         print("DB insert error:", e)
         return jsonify({"error": "Failed to save report"}), 500
 
+
+@app.get("/api/reportlist")
+def list_reports():
+    try:
+        reports = list(mongo.db.reports.find().sort("date", -1))
+        for r in reports:
+            r["_id"] = str(r["_id"])
+        return jsonify(reports), 200
+    except Exception as e:
+        print("DB fetch error:", e)
+        return jsonify({"error": "Failed to fetch reports"}), 500
+    
 if __name__ == "__main__":
     
     app.run(port=5000, debug=True)

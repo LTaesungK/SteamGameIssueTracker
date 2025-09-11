@@ -51,7 +51,15 @@ function showPopupMsg(type) {
 
 @media (max-width: 768px) {
     .form-container > * {
-        width: 90%;
+        width: 74%;
+        padding-left: 1.7rem;
+
+    }
+    .centered-title {
+        font-size: 1.5rem;
+        margin: 1rem;
     }
 }
+
+
 </style>
