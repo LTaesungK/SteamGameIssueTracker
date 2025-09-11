@@ -1,8 +1,6 @@
 <template>
 
     <main class="grid-view">
-          <h1>Home</h1>
-          <p>All Incoming Bug Reports</p>
           <div class="submissions-columns">
           <div class="column">
             <div
@@ -68,24 +66,13 @@ const column3 = computed(() => props.submissions.filter((_, index) => index % 3 
   background-color: #242424;
   color: #e0e0e0;
 
-  h1 {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-  }
-
-  p {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-  }
-
   .submissions-columns {
   display: flex;
   gap: 1.5rem;
   width: 100%;
   max-width: 1200px;
   padding: 2rem;
-  border: 1px solid #bbbbbb; 
-  border-radius: 12px;
+  padding-top: 0%;
 }
 
   .column {
@@ -104,6 +91,8 @@ const column3 = computed(() => props.submissions.filter((_, index) => index % 3 
     min-width: 350px;
     max-width: 350px;
     margin: 0 auto;
+    border: 1px solid #bbbbbb; 
+    border-radius: 12px;
 
     h2 {
       font-size: 1.5rem;

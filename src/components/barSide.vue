@@ -19,7 +19,11 @@
                 <span class="text">Report Dashboard</span>
             </router-link>
 
+<<<<<<< Updated upstream
             <router-link class="button" to ="/infographics"> <!-- TODO: make if statement to confirm user is admin -->
+=======
+            <router-link class="button" to ="/infographics">
+>>>>>>> Stashed changes
                 <span class="material-icons">insert_chart</span>
                 <span class="text">Infographics</span>
             </router-link>

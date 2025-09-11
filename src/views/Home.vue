@@ -1,6 +1,19 @@
 <template>
   <main class="home-page">
-    <BugSubmissionGridView :submissions="submissions" />
+    <h1>Issue Dashboard</h1>
+    <p>All Incoming Bug Reports</p>
+    <div class="view-toggle">
+      <button @click="isGridView = true" :class="{ active: isGridView }">Grid View</button>
+      <button @click="isGridView = false" :class="{ active: !isGridView }">List View</button>
+    </div>
+    <BugSubmissionGridView 
+      v-if="isGridView" 
+      :submissions="submissions" 
+      />
+    <BugSubmissionListView 
+      v-else 
+      :submissions="submissions" 
+      />
   </main>
 </template>
 <script setup>
@@ -8,6 +21,9 @@
 
 import { ref } from 'vue'
 import BugSubmissionGridView from '../components/bugSubmissionGridView.vue'
+import BugSubmissionListView from '../components/bugSubmissionListView.vue'
+
+const isGridView = ref(true)
 
 // just fake stuff to visualise the layout will overhault when backend stuff done
 const submissions = ref([
@@ -42,5 +58,41 @@ const submissions = ref([
   padding: 2rem;
   background-color: #242424;
   color: #e0e0e0;
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+  }
+}
+
+  .view-toggle {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #333;
+    color: #e0e0e0;
+    transition: background 0.2s;
+
+    &.active {
+      background: #646cff;
+      color: #fff;
+    }
+
+    &:hover {
+      background: #444;
+    }
+  }
 }
 </style>
