@@ -1,4 +1,5 @@
 <!-- TODO: fix weird spacing change when menu is opened -->
+<!-- TODO: fix inaccurate naming conventions for stuff -->
 
 <template>
     <aside :class="`${isOpened && 'is-opened'}`">
