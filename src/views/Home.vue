@@ -1,58 +1,34 @@
 <template>
-
   <main class="home-page">
-        <h1>Report Dashboard</h1>
-        <p>View all Incoming Bug Reports</p>
-        <div class="submissions-columns">
-        <div class="column">
-          <div
-            v-for="submission in column1"
-            :key="submission.id"
-            class="submission-card"
-            >
-            <h2>{{ submission.title }}</h2>
-            <span class="tag">{{ submission.tag }}</span>
-            <p>{{ submission.body }}</p>
-          </div>
-        </div>
-
-        <div class="column">
-          <div
-            v-for="submission in column2"
-            :key="submission.id"
-            class="submission-card"
-            >
-            <h2>{{ submission.title }}</h2>
-            <span class="tag">{{ submission.tag }}</span>
-            <p>{{ submission.body }}</p>
-          </div>
-        </div>
-
-        <div class="column">
-          <div
-            v-for="submission in column3"
-            :key="submission.id"
-            class="submission-card"
-            >
-            <h2>{{ submission.title }}</h2>
-            <span class="tag">{{ submission.tag }}</span>
-            <p>{{ submission.body }}</p>
-          </div>
-        </div>
-      </div>
+    <h1>Issue Dashboard</h1>
+    <p>All Incoming Bug Reports</p>
+    <div class="view-toggle">
+      <button @click="isGridView = true" :class="{ active: isGridView }">Grid View</button>
+      <button @click="isGridView = false" :class="{ active: !isGridView }">List View</button>
+    </div>
+    <BugSubmissionGridView 
+      v-if="isGridView" 
+      :submissions="submissions" 
+      />
+    <BugSubmissionListView 
+      v-else 
+      :submissions="submissions" 
+      />
   </main>
-  
 </template>
-
 <script setup>
 
 
 import { ref } from 'vue'
+import BugSubmissionGridView from '../components/bugSubmissionGridView.vue'
+import BugSubmissionListView from '../components/bugSubmissionListView.vue'
+
+const isGridView = ref(true)
 
 // just fake stuff to visualise the layout will overhault when backend stuff done
 const submissions = ref([
   { id: 1, title: "Title Test", tag: "Audio", body: "Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text" },
-  { id: 2, title: "Title Test", tag: "Crash", body: "Very Real Text Very Real Text" },
+  { id: 2, title: "Blue Sky", tag: "Crash", body: "Oh my god, why—WHY—does the sky in this game have to be so blue? Like, I get it, you're trying to be “vibrant” or “artistic” or whatever, but it's blindingly, painfully, chemically blue! I can't even see the clouds without squinting like my eyeballs are trying to escape my skull. And don't even get me started on sunsets—they look like someone spilled a gallon of cyan paint over the horizon and said, “Yep, perfect.” I didn't sign up for a calming, serene sky—I signed up to play a game, not to get a headache from this relentless, sadistic shade of blue that mocks me every time I step outside my pixelated house. Can we just get some variety, please? Or even a grey sky for once? Anything that doesn't feel like a solar flare is about to melt my monitor. Ugh, blue, go die somewhere else!" },
   { id: 3, title: "Title Test", tag: "Gameplay", body: "Very Real Text Very Real Text Very Real Text" },
   { id: 4, title: "Title Test", tag: "Audio", body: "Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text" },
   { id: 5, title: "Title Test", tag: "Crash", body: "Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text" },
@@ -69,9 +45,6 @@ const submissions = ref([
   { id: 16, title: "Title Test", tag: "Audio", body: "Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text Very Real Text" },
 ])
 
-const column1 = ref(submissions.value.filter((_, index) => index % 3 === 0))
-const column2 = ref(submissions.value.filter((_, index) => index % 3 === 1))
-const column3 = ref(submissions.value.filter((_, index) => index % 3 === 2))
 </script>
 
 
@@ -95,77 +68,31 @@ const column3 = ref(submissions.value.filter((_, index) => index % 3 === 2))
     font-size: 1.2rem;
     margin-bottom: 2rem;
   }
+}
 
-  .submissions-columns {
+  .view-toggle {
   display: flex;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 1200px;
-  padding: 2rem;
-  border: 1px solid #bbbbbb; 
-  border-radius: 12px;
-}
+  gap: 1rem;
+  margin-bottom: 2rem;
 
-  .column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
+  button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #333;
+    color: #e0e0e0;
+    transition: background 0.2s;
 
-  .submission-card {
-    background-color: #333;
-    border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-    text-align: center;
-    min-width: 350px;
-    max-width: 350px;
-    margin: 0 auto;
-
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .tag {
-      display: inline-block;
-      margin-bottom: 1rem;
-      padding: 0.3rem 0.6rem;
-      border-radius: 4px;
-      background-color: #646cff;
+    &.active {
+      background: #646cff;
       color: #fff;
-      font-size: 0.9rem;
-      font-weight: bold;
-      text-transform: uppercase;
     }
 
-    p {
-      font-size: 1rem;
-      color: #ccc;
-      word-wrap: break-word;
+    &:hover {
+      background: #444;
     }
   }
 }
-
-// old stuff, rededunant but keeping for now for upcoming buttons
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
 </style>
