@@ -1,8 +1,8 @@
 <template>
 
   <main class="home-page">
-        <h1>Home</h1>
-        <p>All Incoming Bug Reports</p>
+        <h1>Report Dashboard</h1>
+        <p>View all Incoming Bug Reports</p>
         <div class="submissions-columns">
         <div class="column">
           <div
