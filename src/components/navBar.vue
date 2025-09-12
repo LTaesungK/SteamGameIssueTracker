@@ -37,7 +37,7 @@ onMounted(async () => {
     const res = await fetch('http://localhost:3000/me', { credentials: 'include' })
     if (res.ok) {
       const data = await res.json()
-      setLogin(data.user.steamId, data.user.profile)
+      setLogin(data.user.steamId, data.user.profile, data.user.isAdmin)
     } else {
       logout()
     }

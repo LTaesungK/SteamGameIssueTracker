@@ -4,6 +4,7 @@ const session = require("express-session");
 const passport = require("passport");
 const SteamStrategy = require("passport-steam").Strategy;
 const cors = require("cors");
+const { MongoClient } = require("mongodb");
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
@@ -28,7 +29,7 @@ const app = express();
 
 // CORS: allow your Vite app and send cookies
 app.use(cors({ origin: VUE_ORIGIN, credentials: true }));
-
+app.use(express.json());
 // Session cookie (Lax is fine for localhost cross-port)
 app.use(session({
   secret: "change-me",
@@ -43,6 +44,24 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
+const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://willparkes99_db_user:elJZBEYkl6fhvMrs@cluster0.anvidp2.mongodb.net/";
+const MONGO_DBNAME = process.env.MONGO_DBNAME || "issue-tracker";
+let db;
+
+(async function initMongo() {
+  if (!MONGO_URI) {
+    console.error("Missing MONGO_URI");
+    process.exit(1);
+  }
+  const client = new MongoClient(MONGO_URI);
+  await client.connect();
+  db = client.db(MONGO_DBNAME);
+  console.log(`Mongo connected to "${db.databaseName}"`);
+})().catch(err => {
+  console.error("Mongo connect error:", err);
+  process.exit(1);
+});
+
 // Health
 app.get("/", (_req, res) => res.send("OK"));
 
@@ -52,17 +71,36 @@ app.get("/auth/steam", passport.authenticate("steam", { failureRedirect: "/" }))
 // Steam callback → save session → redirect to Vue
 app.get("/auth/steam/return",
   passport.authenticate("steam", { failureRedirect: "/" }),
-  (req, res) => {
-    // req.user = { steamId, profile }
-     console.log("User logged in:", req.user);
-    res.redirect(`${VUE_ORIGIN}/login-success`);
+  async (req, res) => {
+    try {
+      const adminDoc = await db.collection("admins").findOne({
+        $or: [{ id: req.user.steamId }, { steamId: req.user.steamId }]
+      });
+      const isAdmin = !!adminDoc;
+      req.session.isAdmin = isAdmin;
+      req.user.isAdmin = isAdmin;
+
+      await new Promise(r => req.session.save(r));
+      console.log("User logged in:", { steamId: req.user});
+
+      res.redirect(`${VUE_ORIGIN}/login-success`);
+    } catch (e) {
+      console.error("Admin check error:", e);
+      res.redirect(`${VUE_ORIGIN}/login-success`);
+    }
   }
 );
 
 // Return current logged-in user (from session)
 app.get("/me", (req, res) => {
   if (req.isAuthenticated && req.isAuthenticated()) {
-    return res.json({ ok: true, user: req.user });
+    return res.json({
+      ok: true,
+      user: {
+        ...req.user,
+        isAdmin: req.session?.isAdmin === true
+      }
+    });
   }
   res.status(401).json({ ok: false, error: "Not logged in" });
 });
@@ -73,6 +111,45 @@ app.post("/logout", (req, res) => {
     req.session?.destroy?.(() => res.json({ ok: true }));
   });
 });
+
+app.post("/api/report", async (req, res) => {
+  if (!req.is("application/json")) {
+    return res.status(400).json({ error: "Expected application/json" });
+  }
+
+  const data = req.body || {};
+  const required = ["title", "bugType", "description"];
+  const missing = required.filter((k) => !data[k]);
+  if (missing.length) {
+    return res.status(400).json({ error: `Missing fields: ${missing.join(", ")}` });
+  }
+
+  const doc = {
+    title: String(data.title || "").trim(),
+    bugType: data.bugType,
+    description: String(data.description || "").trim(),
+    steam: {
+      id: data.id || "",
+      displayName: data.displayName || "",
+    },
+    date: data.date || new Date().toISOString().slice(0, 10),
+  };
+
+  console.log("Incoming report:", doc);
+
+  try {
+    const result = await db.collection("reports").insertOne(doc);
+    return res
+      .status(201)
+      .json({ status: "Bug reported successfully", id: result.insertedId.toString() });
+  } catch (e) {
+    console.error("DB insert error:", e);
+    return res.status(500).json({ error: "Failed to save report" });
+  }
+
+});
+
+
 
 app.listen(PORT, () => {
   console.log(`✅ Backend running on http://localhost:${PORT}`);
