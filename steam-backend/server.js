@@ -56,9 +56,9 @@ let db;
   const client = new MongoClient(MONGO_URI);
   await client.connect();
   db = client.db(MONGO_DBNAME);
-  console.log(`Mongo connected to "${db.databaseName}"`);
+  console.log(`connected to "${db.databaseName}"`);
 })().catch(err => {
-  console.error("Mongo connect error:", err);
+  console.error("connect error:", err);
   process.exit(1);
 });
 
@@ -112,6 +112,7 @@ app.post("/logout", (req, res) => {
   });
 });
 
+// Submit bug reports
 app.post("/api/report", async (req, res) => {
   if (!req.is("application/json")) {
     return res.status(400).json({ error: "Expected application/json" });

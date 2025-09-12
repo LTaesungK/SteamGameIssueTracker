@@ -56,7 +56,7 @@ import { useAuth } from '../stores/auth.js'
 const { user } = useAuth()
 const isLoggedIn = computed(() => !!user.value)
 
-// Point to the Node server (server.js) on port 3000
+
 const API = 'http://localhost:3000/api/report'
 
 const formData = ref({
@@ -80,7 +80,7 @@ async function handleSubmit(data) {
     const response = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      credentials: 'include', // send cookies to server.js if needed
+      credentials: 'include',
       body: JSON.stringify(payload)
     })
     if (!response.ok) {
