@@ -3,7 +3,29 @@
     <h1>Home</h1>
     <p>Bug Reports</p>
 
-    <div class="submissions-list">
+    <!-- 🔎 Search bar with optional clear (×) -->
+    <div class="search-bar">
+      <input
+        v-model="q"
+        @input="debouncedFetch"
+        @keydown.enter.prevent="fetchReports"
+        type="search"
+        placeholder="Search by title or description…"
+        class="search"
+      />
+      <button
+        v-if="q"
+        class="clear-btn"
+        @click="q=''; fetchReports()"
+        aria-label="Clear search"
+        title="Clear"
+      >
+        ×
+      </button>
+    </div>
+
+    <!-- List -->
+    <div class="submissions-list" :class="{ 'has-actions': isAdmin }">
       <div class="list-header">
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
@@ -24,6 +46,7 @@
           <h3 class="title">{{ r.title }}</h3>
           <div class="bugtype-text">{{ r.bugType }}</div>
         </div>
+
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
 
@@ -37,39 +60,38 @@
 
 
 
+
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
 
-// Send cookies (session) with requests like /me, /auth, /logout
 axios.defaults.withCredentials = true
 
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
-
-const isAdmin = ref(false)       // <-- admin flag
+const isAdmin = ref(false)
 const loadingUser = ref(true)
+const q = ref('')              // <-- search text
 
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
 
 const fetchMe = async () => {
   loadingUser.value = true
   try {
-    const { data } = await axios.get('/me') // proxied to backend
+    const { data } = await axios.get('/me')
     isAdmin.value = !!data?.user?.isAdmin
-  } catch {
-    isAdmin.value = false
-  } finally {
-    loadingUser.value = false
-  }
+  } catch { isAdmin.value = false }
+  finally { loadingUser.value = false }
 }
 
 const fetchReports = async () => {
   loading.value = true
   error.value = ''
   try {
-    const { data } = await axios.get('/api/reports')
+    const { data } = await axios.get('/api/reports', {
+      params: { q: q.value || undefined } // <-- pass query
+    })
     reports.value = data?.ok ? data.items : (Array.isArray(data) ? data : [])
   } catch (e) {
     error.value = 'Failed to load reports'
@@ -78,27 +100,15 @@ const fetchReports = async () => {
   }
 }
 
-const deleteReport = async (id) => {
-  if (!isAdmin.value) return
-  const sure = window.confirm('Delete this report? This cannot be undone.')
-  if (!sure) return
-
-  try {
-    await axios.delete(`/api/reports/${id}`)
-    // remove from local list
-    reports.value = reports.value.filter(r => r._id !== id)
-  } catch (e) {
-    alert('Failed to delete report')
-  }
-}
+// tiny debounce helper so we don't spam the API while typing
+let t
+const debouncedFetch = () => { clearTimeout(t); t = setTimeout(fetchReports, 300) }
 
 onMounted(async () => {
   await fetchMe()
   await fetchReports()
 })
 </script>
-
-
 
 
 <style lang="scss" scoped>
@@ -117,40 +127,77 @@ onMounted(async () => {
   }
 
   p {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     color: #cfcfcf;
   }
 }
 
+/* Search bar */
+.search-bar {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.search {
+  flex: 1;
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  outline: none;
+}
+.search::placeholder { color: #9aa0a6; }
+.search:focus { border-color: #646cff; }
+
+.clear-btn {
+  margin-left: .5rem;
+  padding: .5rem .75rem;
+  border-radius: .4rem;
+  border: 1px solid #3a3a3a;
+  background: #2b2b2b;
+  color: #e0e0e0;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.clear-btn:hover { background:#313131; }
+
+/* List container */
 .submissions-list {
   width: 100%;
   max-width: 1100px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
+  overflow: hidden;
   background: #2b2b2b;
-
-  /* Make the list a fixed-height scrollable box */
-  height: 70vh;               /* stays on screen */
-  overflow-y: auto;           /* scroll inside the box */
-  overflow-x: hidden;
-  overscroll-behavior: contain;
 }
 
-/* Keep the header visible while scrolling */
-.list-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+/* Default grid: Topic | Author | Date (3 columns) */
+.list-header,
+.list-row {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  grid-template-columns: 1.6fr .6fr .4fr;
+}
 
+/* When admin is present, add Actions column (4 columns) */
+.has-actions .list-header,
+.has-actions .list-row {
+  grid-template-columns: 1.4fr .6fr .4fr .3fr; /* Topic | Author | Date | Actions */
+}
+
+.list-header {
   padding: 0.9rem 1rem;
-  background: #1f1f1f;        /* solid bg over scrolled content */
+  background: #1f1f1f;
   border-bottom: 1px solid #3a3a3a;
   font-weight: 600;
   color: #d7d7d7;
-
-  display: grid;
-  grid-template-columns: 1.4fr .4fr .4fr .4fr;
-  gap: 1rem;
 
   .col {
     text-transform: uppercase;
@@ -159,13 +206,7 @@ onMounted(async () => {
   }
 }
 
-/* Grid layout: Topic | Author | Date | Actions */
 .list-row {
-  display: grid;
-  grid-template-columns: 1.4fr .4fr .4fr .4fr;
-  gap: 1rem;
-  align-items: center;
-
   padding: 1rem;
   border-bottom: 1px solid #3a3a3a;
   transition: background 0.2s ease;
@@ -182,7 +223,7 @@ onMounted(async () => {
 
   .bugtype-text {
     font-size: .85rem;
-    color: #9ca3af;
+    color: #9ca3af; /* muted gray */
     text-transform: uppercase;
   }
 }
@@ -207,14 +248,13 @@ onMounted(async () => {
   border-color: #991b1b;
 }
 
-.author, .date { text-align: center; }
-
 /* Mobile responsive */
 @media (max-width: 720px) {
   .list-header { display: none; }
 
   .list-row {
     grid-template-columns: 1fr;
+
     .col { margin-bottom: .25rem; }
     .col.actions {
       text-align: left;
@@ -223,3 +263,4 @@ onMounted(async () => {
   }
 }
 </style>
+
