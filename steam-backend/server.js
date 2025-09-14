@@ -1,10 +1,9 @@
-// steam-backend/server.js
 const express = require("express");
 const session = require("express-session");
 const passport = require("passport");
 const SteamStrategy = require("passport-steam").Strategy;
 const cors = require("cors");
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
@@ -20,7 +19,7 @@ passport.use(new SteamStrategy(
     apiKey:    STEAM_API_KEY,
   },
   (identifier, profile, done) => {
-    // profile.id is SteamID64; profile contains personaname, avatar, etc.
+    // profile.id is SteamID64
     return done(null, { steamId: profile.id, profile });
   }
 ));
@@ -30,6 +29,7 @@ const app = express();
 // CORS: allow your Vite app and send cookies
 app.use(cors({ origin: VUE_ORIGIN, credentials: true }));
 app.use(express.json());
+
 // Session cookie (Lax is fine for localhost cross-port)
 app.use(session({
   secret: "change-me",
@@ -43,6 +43,12 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
+
+// --- Admin guard middleware ---
+function requireAdmin(req, res, next) {
+  if (req.session?.isAdmin === true) return next();
+  return res.status(403).json({ ok: false, error: "Forbidden: admin only" });
+}
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://willparkes99_db_user:elJZBEYkl6fhvMrs@cluster0.anvidp2.mongodb.net/";
 const MONGO_DBNAME = process.env.MONGO_DBNAME || "issue-tracker";
@@ -81,7 +87,7 @@ app.get("/auth/steam/return",
       req.user.isAdmin = isAdmin;
 
       await new Promise(r => req.session.save(r));
-      console.log("User logged in:", { steamId: req.user});
+      console.log("User logged in:", { steamId: req.user });
 
       res.redirect(`${VUE_ORIGIN}/login-success`);
     } catch (e) {
@@ -147,7 +153,6 @@ app.post("/api/report", async (req, res) => {
     console.error("DB insert error:", e);
     return res.status(500).json({ error: "Failed to save report" });
   }
-
 });
 
 // GET /api/reports  → list reports (with optional q/type/page/limit)
@@ -185,6 +190,26 @@ app.get("/api/reports", async (req, res) => {
   }
 });
 
+// DELETE /api/reports/:id  → admin only
+app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    // Support both ObjectId-based docs and any legacy string _id docs
+    const or = [{ _id: id }];
+    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
+
+    const result = await db.collection("reports").deleteOne({ $or: or });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({ ok: false, error: "Not found" });
+    }
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error("DELETE /api/reports/:id error:", e);
+    return res.status(500).json({ ok: false, error: "Server error" });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`✅ Backend running on http://localhost:${PORT}`);
