@@ -150,6 +150,40 @@ app.post("/api/report", async (req, res) => {
 
 });
 
+// GET /api/reports  → list reports (with optional q/type/page/limit)
+app.get("/api/reports", async (req, res) => {
+  try {
+    const { q, type, page = 1, limit = 50 } = req.query;
+
+    const filter = {};
+    if (q) {
+      filter.$or = [
+        { title: { $regex: q, $options: "i" } },
+        { description: { $regex: q, $options: "i" } }
+      ];
+    }
+    if (type) filter.bugType = String(type).toUpperCase();
+
+    const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+    const pageSize = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
+
+    const cursor = db.collection("reports")
+      .find(filter)
+      .sort({ date: -1, _id: -1 })
+      .skip((pageNum - 1) * pageSize)
+      .limit(pageSize);
+
+    const docs = await cursor.toArray();
+    const items = docs.map(d => ({ ...d, _id: d._id.toString() }));
+
+    const total = await db.collection("reports").countDocuments(filter);
+
+    res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
+  } catch (e) {
+    console.error("GET /api/reports error:", e);
+    res.status(500).json({ ok: false, error: "Failed to load reports" });
+  }
+});
 
 
 app.listen(PORT, () => {
