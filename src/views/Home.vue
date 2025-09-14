@@ -66,7 +66,7 @@
     <vue-awesome-paginate
     :total-items="totalItems"
     :items-per-page="limit"
-    :max-pages-shown="4"
+    :max-pages-shown="5"
     v-model="page"
     @click="pageClickHandler"
   >
