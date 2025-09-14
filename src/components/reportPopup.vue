@@ -1,9 +1,12 @@
-
 <template>
-  <div class="popup" :class="type">
-    <h2>{{ type === 'success' ? 'Report Submitted' : 'Submission Failed' }}</h2>
-    <button @click="$emit('close')">Close</button>
-  </div>
+  <teleport to="body">
+    <div class="popup-overlay" @click.self="$emit('close')">
+      <div class="popup" :class="type">
+        <h2>{{ type === 'success' ? 'Report Submitted' : 'Submission Failed' }}</h2>
+        <button @click="$emit('close')">Close</button>
+      </div>
+    </div>
+  </teleport>
 </template>
 
 <script setup>
@@ -11,20 +14,27 @@ defineProps(['type'])
 </script>
 
 <style scoped>
-.popup {
+
+.popup-overlay {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.6);
+  z-index: 1000;
+}
+
+.popup {
+  position: relative;
   width: 100%;
-  max-width: 300px;
+  max-width: 320px;
   background: #333;
   color: #fff;
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
   padding: 2rem;
   text-align: center;
-  z-index: 9999;
 }
 .popup.success { border: 2px solid #10b981; }
 .popup.error { border: 2px solid #ff5252; }
@@ -42,11 +52,10 @@ button {
   transition: border-color 0.25s;
 }
 
-@media(max-width: 786px) {
-  .popup {
-    width: 50%;
-    padding: 1rem;
-    
-}
+@media (max-width: 786px) {
+  .popup { 
+    max-width: 90vw; 
+    padding: 1rem; 
+  }
 }
 </style>
