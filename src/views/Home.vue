@@ -402,7 +402,7 @@ onMounted(async () => {
   background: #1f1f1f;
   color: #e0e0e0;
   outline: none;
-  font-weight: 600;
+  font-weight: 500;
   height: 36px;
   cursor: pointer;
 }
