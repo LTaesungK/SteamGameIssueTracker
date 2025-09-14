@@ -12,11 +12,11 @@
             </button>
         </div>
 
-        <h3>Administrator Menu</h3> <!-- TODO: make this dyanmic, keep as is if user is admin if not chance to "User Menu" -->
+        <h3>MENU</h3> <!-- TODO: make this dyanmic, keep as is if user is admin if not chance to "User Menu" -->
         <div class="menu">
             <router-link class="button" to ="/">
                 <span class="material-icons">home</span>
-                <span class="text">Report Dashboard</span>
+                <span class="text">Reports</span>
             </router-link>
 
             <router-link class="button" to ="/infographics"> <!-- TODO: make if statement to confirm user is admin -->
@@ -31,7 +31,7 @@
 
             <router-link class="button" to ="/about"> <!-- TODO: make if statement to confirm user is admin -->
                 <span class="material-icons">contact_page</span>
-                <span class="text">Game Profile</span>
+                <span class="text">About</span>
             </router-link>
         </div>
     </aside>
