@@ -127,25 +127,30 @@ onMounted(async () => {
   max-width: 1100px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
-  overflow: hidden;
   background: #2b2b2b;
+
+  /* Make the list a fixed-height scrollable box */
+  height: 70vh;               /* stays on screen */
+  overflow-y: auto;           /* scroll inside the box */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
-/* Grid layout: Topic | Author | Date | Actions */
-.list-header,
-.list-row {
-  display: grid;
-  grid-template-columns: 1.4fr .6fr .4fr .3fr;
-  gap: 1rem;
-  align-items: center;
-}
-
+/* Keep the header visible while scrolling */
 .list-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
   padding: 0.9rem 1rem;
-  background: #1f1f1f;
+  background: #1f1f1f;        /* solid bg over scrolled content */
   border-bottom: 1px solid #3a3a3a;
   font-weight: 600;
   color: #d7d7d7;
+
+  display: grid;
+  grid-template-columns: 1.4fr .4fr .4fr .4fr;
+  gap: 1rem;
 
   .col {
     text-transform: uppercase;
@@ -154,7 +159,13 @@ onMounted(async () => {
   }
 }
 
+/* Grid layout: Topic | Author | Date | Actions */
 .list-row {
+  display: grid;
+  grid-template-columns: 1.4fr .4fr .4fr .4fr;
+  gap: 1rem;
+  align-items: center;
+
   padding: 1rem;
   border-bottom: 1px solid #3a3a3a;
   transition: background 0.2s ease;
@@ -171,15 +182,13 @@ onMounted(async () => {
 
   .bugtype-text {
     font-size: .85rem;
-    color: #9ca3af; /* muted gray */
+    color: #9ca3af;
     text-transform: uppercase;
   }
 }
 
 /* Actions column */
-.col.actions {
-  text-align: right;
-}
+.col.actions { text-align: right; }
 
 /* Danger button */
 .btn-danger {
@@ -193,23 +202,20 @@ onMounted(async () => {
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
-
 .btn-danger:hover {
   background: #b91c1c;
   border-color: #991b1b;
 }
 
+.author, .date { text-align: center; }
+
 /* Mobile responsive */
 @media (max-width: 720px) {
-  .list-header {
-    display: none;
-  }
+  .list-header { display: none; }
 
   .list-row {
     grid-template-columns: 1fr;
-    .col {
-      margin-bottom: .25rem;
-    }
+    .col { margin-bottom: .25rem; }
     .col.actions {
       text-align: left;
       margin-top: .25rem;
