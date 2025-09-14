@@ -65,9 +65,18 @@
     :max-pages-shown="4"
     v-model="page"
     @click="pageClickHandler"
-    prev-button-content="<<<"
-    next-button-content=">>>"
-  />
+  >
+
+  <template #prev-button>
+    <span>
+      <span class ="material-icons">chevron_left </span>
+    </span>
+  </template>
+
+  <template #next-button>
+    <span class ="material-icons">chevron_right </span>
+  </template>
+</vue-awesome-paginate>
 
   </main>
 
