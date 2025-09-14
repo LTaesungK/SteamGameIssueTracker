@@ -42,6 +42,7 @@
         v-for="r in reports"
         :key="r._id"
         class="list-row"
+        @click="openDetails(r)"
       >
         <div class="col topic">
           <h3 class="title">{{ r.title }}</h3>
@@ -55,7 +56,7 @@
           <button
             class="btn-danger"
             :disabled="deleting.has(r._id)"
-            @click="onClickDelete(r)"
+            @click.stop="onClickDelete(r)"
           >
             {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
           </button>
@@ -63,6 +64,13 @@
       </div>
     </div>
   </main>
+
+  <!-- Report details modal -->
+  <ExpandReport
+    :open="showDetails"
+    :report="selectedReport"
+    @close="showDetails = false; selectedReport = null"
+  />
 
   <!-- Confirm dialog -->
   <ConfirmDelete
@@ -80,7 +88,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
-import ConfirmDelete from '../components/confirmDelete.vue' // adjust path if you rename
+import ConfirmDelete from '../components/confirmDelete.vue'
+import ExpandReport from '../components/expandReport.vue'
 
 axios.defaults.withCredentials = true
 
@@ -91,16 +100,24 @@ const error = ref('')
 const isAdmin = ref(false)
 const loadingUser = ref(true)
 const q = ref('')
-
-// Track in-flight deletes to disable buttons
 const deleting = ref(new Set())
 
-// Modal state
+// Modal state (details)
+const showDetails = ref(false)
+const selectedReport = ref(null)
+
+// Modal state (delete)
 const showConfirm = ref(false)
 const reportToDelete = ref(null)
 
 // ===== Utils =====
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
+
+// Open details
+function openDetails(r) {
+  selectedReport.value = r
+  showDetails.value = true
+}
 
 // ===== Auth (/me) =====
 const fetchMe = async () => {
