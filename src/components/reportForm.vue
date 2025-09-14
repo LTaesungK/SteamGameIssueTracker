@@ -53,43 +53,45 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../stores/auth.js'
 
-
 const { user } = useAuth()
 const isLoggedIn = computed(() => !!user.value)
 
-const API = 'http://localhost:5000/api/report'
+
+const API = 'http://localhost:3000/api/report'
+
 const formData = ref({
-    title: '',
-    bugType: '',
-    description: ''
+  title: '',
+  bugType: '',
+  description: ''
 })
 
 const formKey = ref(0)
 const emit = defineEmits(['success', 'failure'])
 
 async function handleSubmit(data) {
-    try {
-        const profile = user.value?.profile || {}
-        const payload = {
-            ...data,
-            id: user.value?.steamId || '',
-            displayName: profile.displayName || '',
-            date: new Date().toISOString().slice(0,10)
-        }
-        const response = await fetch(API, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-        if (!response.ok) {
-            throw new Error('Failed to submit report')
-        }
-        formData.value = { title: '', bugType: '', description: '' }
-        formKey.value++
-        emit('success')
-    } catch (error) {
-        emit('failure')
+  try {
+    const profile = user.value?.profile || {}
+    const payload = {
+      ...data,
+      id: user.value?.steamId || '',
+      displayName: profile.displayName || '',
+      date: new Date().toISOString().slice(0, 10)
     }
+    const response = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    })
+    if (!response.ok) {
+      throw new Error('Failed to submit report')
+    }
+    formData.value = { title: '', bugType: '', description: '' }
+    formKey.value++
+    emit('success')
+  } catch (error) {
+    emit('failure')
+  }
 }
 </script>
 
