@@ -46,7 +46,9 @@ app.use(passport.session());
 
 // --- Admin guard middleware ---
 function requireAdmin(req, res, next) {
-  if (req.session?.isAdmin === true) return next();
+  if (req.session?.isAdmin === true || db.collection("admins").findOne({
+        $or: [{ id: req.user.steamId }, { steamId: req.user.steamId }]
+      })) return next();
   return res.status(403).json({ ok: false, error: "Forbidden: admin only" });
 }
 

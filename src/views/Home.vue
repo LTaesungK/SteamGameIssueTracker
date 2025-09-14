@@ -1,37 +1,40 @@
 <template>
   <main class="home-page">
 
-    <h1>Home</h1>
-    <p>Bug Reports</p>
 
-    <!-- 🔎 Search bar with optional clear (×) -->
     <div class="search-bar">
       <input
         v-model="q"
         @input="debouncedFetch"
         @keydown.enter.prevent="fetchReports"
         type="search"
-        placeholder="Search by title or description…"
+        placeholder="Search..."
         class="search"
       />
       <button
         v-if="q"
         class="clear-btn"
-        @click="q=''; fetchReports()"
+        @click="q=''; page=1; fetchReports()"
         aria-label="Clear search"
         title="Clear"
       >
         <span class="material-icons">close</span>
       </button>
+      <select
+      v-model="selectedType"
+      class="bug-type-select"
+      @change="onTypeChange"
+    >
+      <option v-for="bt in bugTypes" :key="bt" :value="bt">{{ bt }}</option>
+    </select>
     </div>
 
-    <!-- List -->
-    <div class="submissions-list" :class="{ 'has-actions': isAdmin }">
+    <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin }">
       <div class="list-header">
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
         <span class="col date">Date</span>
-        <span class="col actions" v-if="isAdmin">Actions</span>
+        <span class="col actions" v-if="user?.isAdmin">Actions</span>
       </div>
 
       <div v-if="loading" class="list-row"><div>Loading…</div></div>
@@ -52,17 +55,33 @@
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
 
-        <div class="col actions" v-if="isAdmin">
-          <button
-            class="btn-danger"
-            :disabled="deleting.has(r._id)"
-            @click.stop="onClickDelete(r)"
-          >
+        <div class="col actions" v-if="user?.isAdmin">
+          <button class="btn-danger" :disabled="deleting.has(r._id)" @click.stop="onClickDelete(r)">
             {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
           </button>
         </div>
       </div>
     </div>
+
+    <vue-awesome-paginate
+    :total-items="totalItems"
+    :items-per-page="limit"
+    :max-pages-shown="4"
+    v-model="page"
+    @click="pageClickHandler"
+  >
+
+  <template #prev-button>
+    <span>
+      <span class ="material-icons">chevron_left </span>
+    </span>
+  </template>
+
+  <template #next-button>
+    <span class ="material-icons">chevron_right </span>
+  </template>
+</vue-awesome-paginate>
+
   </main>
 
   <!-- Report details modal -->
@@ -90,17 +109,34 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
+import { useAuth } from '../stores/auth.js'   // add
 
 axios.defaults.withCredentials = true
+
+// Auth store
+const { user, setLogin, logout } = useAuth()  // add
 
 // ===== State =====
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
-const isAdmin = ref(false)
 const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
+
+// Pagination
+const totalItems = ref(0)
+const page = ref(1)
+const limit = ref(20)
+const type = ref('')
+const bugTypes = ['ALL', 'AUDIO', 'CRASH', 'GAMEPLAY', 'GRAPHICAL', 'PERFORMANCE', 'OTHER']
+const selectedType = ref('ALL')
+
+function onTypeChange() {
+  type.value = selectedType.value === 'ALL' ? '' : selectedType.value
+  page.value = 1
+  fetchReports()
+}
 
 // Modal state (details)
 const showDetails = ref(false)
@@ -124,9 +160,12 @@ const fetchMe = async () => {
   loadingUser.value = true
   try {
     const { data } = await axios.get('/me')
-    isAdmin.value = !!data?.user?.isAdmin
-  } catch {
-    isAdmin.value = false
+    // persist in store so other views reuse it
+    setLogin(data?.user?.steamId, data?.user?.profile, data?.user?.isAdmin === true)
+  } catch (e) {
+    if (e?.response?.status === 401) {
+      logout()
+    }
   } finally {
     loadingUser.value = false
   }
@@ -137,10 +176,12 @@ const fetchReports = async () => {
   loading.value = true
   error.value = ''
   try {
-    const { data } = await axios.get('/api/reports', {
-      params: { q: q.value || undefined }
-    })
-    reports.value = data?.ok ? data.items : (Array.isArray(data) ? data : [])
+    const url = `/api/reports?q=${encodeURIComponent(q.value)}&type=${encodeURIComponent(type.value)}&page=${page.value}&limit=${limit.value}`
+    const { data } = await axios.get(url, { withCredentials: true })
+
+    const items = Array.isArray(data) ? data : (data.items || [])
+    reports.value = items.map(d => ({ ...d, _id: d._id || d.id })) 
+    totalItems.value = Number(data?.total ?? items.length)  
   } catch (e) {
     console.error(e)
     error.value = 'Failed to load reports'
@@ -149,9 +190,15 @@ const fetchReports = async () => {
   }
 }
 
-// debounce fetch while typing
+// Pager click handler from vue-awesome-paginate
+const pageClickHandler = (newPage) => {
+  if (newPage && newPage !== page.value) page.value = newPage
+  fetchReports()
+}
+
+// debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); t = setTimeout(fetchReports, 300) }
+const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(fetchReports, 300) }
 
 // ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
@@ -174,7 +221,7 @@ const onConfirmDelete = async () => {
 
 const deleteReport = async (id) => {
   if (!id) return
-  if (!isAdmin.value) {
+  if (!user.value?.isAdmin) {
     alert('Only admins can delete reports.')
     return
   }
@@ -228,6 +275,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
+  gap: 0.5rem;
 }
 .search {
   flex: 1;
@@ -268,7 +316,7 @@ onMounted(async () => {
   overflow: hidden;
   background: #2b2b2b;
 
-  max-height: 70vh;              
+  max-height: 68vh;              
   overflow-y: auto;          
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -344,6 +392,58 @@ onMounted(async () => {
   background: #b91c1c;
   border-color: #991b1b;
 }
+
+.bug-type-select {
+  margin-bottom: .1rem;
+  margin-left: 0.5rem;
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  outline: none;
+  font-weight: 500;
+  height: 36px;
+  cursor: pointer;
+}
+.bug-type-select:hover { border-color: #646cff; }
+.bug
+.bug-type-select option {
+  background: #1f1f1f;
+  color: #e0e0e0;
+
+}
+
+:deep(.pagination-container) {
+    display: flex;
+    column-gap: 10px;
+    padding-top: 1.5rem;
+  }
+
+  :deep(.paginate-buttons) {
+    height: 30px;
+    width: 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: #3a3a3a;
+    border: 0px solid #3a3a3a;
+    color: #e0e0e0;
+    font-weight: 600;
+  }
+
+  :deep(.paginate-buttons:hover) {
+    background-color: #646cff;
+  }
+
+  :deep(.active-page) {
+    background-color: #3a3a3a;
+    border: 2px solid #646cff;
+    color: white;
+  }
+
+  :deep(.active-page:hover) {
+    background-color: #646cff;
+  }
 
 /* Mobile responsive */
 @media (max-width: 720px) {
