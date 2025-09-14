@@ -176,8 +176,22 @@ onMounted(async () => {
   border-radius: 12px;
   overflow: hidden;
   background: #2b2b2b;
-}
 
+  max-height: 70vh;              
+  overflow-y: auto;          
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.list-header{
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.9rem 1rem;
+  background: #1f1f1f;        
+  border-bottom: 1px solid #3a3a3a;
+  font-weight: 600;
+  color: #d7d7d7;
+}
 /* Default grid: Topic | Author | Date (3 columns) */
 .list-header,
 .list-row {
@@ -186,7 +200,9 @@ onMounted(async () => {
   align-items: center;
   grid-template-columns: 1.6fr .6fr .4fr;
 }
-
+.author, .date { 
+  text-align: center; 
+}
 /* When admin is present, add Actions column (4 columns) */
 .has-actions .list-header,
 .has-actions .list-row {
