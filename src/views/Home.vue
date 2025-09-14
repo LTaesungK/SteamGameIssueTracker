@@ -26,12 +26,12 @@
     </div>
 
     <!-- List -->
-    <div class="submissions-list" :class="{ 'has-actions': isAdmin }">
+    <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin }">
       <div class="list-header">
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
         <span class="col date">Date</span>
-        <span class="col actions" v-if="isAdmin">Actions</span>
+        <span class="col actions" v-if="user?.isAdmin">Actions</span>
       </div>
 
       <div v-if="loading" class="list-row"><div>Loading…</div></div>
@@ -52,12 +52,8 @@
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
 
-        <div class="col actions" v-if="isAdmin">
-          <button
-            class="btn-danger"
-            :disabled="deleting.has(r._id)"
-            @click.stop="onClickDelete(r)"
-          >
+        <div class="col actions" v-if="user?.isAdmin">
+          <button class="btn-danger" :disabled="deleting.has(r._id)" @click.stop="onClickDelete(r)">
             {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
           </button>
         </div>
@@ -90,14 +86,18 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
+import { useAuth } from '../stores/auth.js'   // add
 
 axios.defaults.withCredentials = true
+
+// Auth store
+const { user, setLogin, logout } = useAuth()  // add
 
 // ===== State =====
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
-const isAdmin = ref(false)
+// const isAdmin = ref(false)                  // remove local copy
 const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
@@ -124,9 +124,12 @@ const fetchMe = async () => {
   loadingUser.value = true
   try {
     const { data } = await axios.get('/me')
-    isAdmin.value = !!data?.user?.isAdmin
-  } catch {
-    isAdmin.value = false
+    // persist in store so other views reuse it
+    setLogin(data?.user?.steamId, data?.user?.profile, data?.user?.isAdmin === true)
+  } catch (e) {
+    if (e?.response?.status === 401) {
+      logout()
+    }
   } finally {
     loadingUser.value = false
   }
@@ -174,7 +177,7 @@ const onConfirmDelete = async () => {
 
 const deleteReport = async (id) => {
   if (!id) return
-  if (!isAdmin.value) {
+  if (!user.value?.isAdmin) {
     alert('Only admins can delete reports.')
     return
   }
