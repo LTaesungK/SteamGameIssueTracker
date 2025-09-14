@@ -21,7 +21,7 @@
         aria-label="Clear search"
         title="Clear"
       >
-        ×
+        <span class="material-icons">close</span>
       </button>
     </div>
 
@@ -52,59 +52,137 @@
         <div class="col date">{{ formatDate(r.date) }}</div>
 
         <div class="col actions" v-if="isAdmin">
-          <button class="btn-danger" @click="deleteReport(r._id)">Delete</button>
+          <button
+            class="btn-danger"
+            :disabled="deleting.has(r._id)"
+            @click="onClickDelete(r)"
+          >
+            {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
+          </button>
         </div>
       </div>
     </div>
   </main>
+
+  <!-- Confirm dialog -->
+  <ConfirmDelete
+    id="delete-report"
+    :open="showConfirm"
+    title="Confirm delete"
+    :message="reportToDelete ? `Are you sure you want to delete “${reportToDelete.title}”? This cannot be undone.` : ''"
+    confirm-text="Yes, delete"
+    cancel-text="Cancel"
+    @confirm="onConfirmDelete"
+    @cancel="onCancelDelete"
+  />
 </template>
-
-
-
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
+import ConfirmDelete from '../components/confirmDelete.vue' // adjust path if you rename
 
 axios.defaults.withCredentials = true
 
+// ===== State =====
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
 const isAdmin = ref(false)
 const loadingUser = ref(true)
-const q = ref('')              // <-- search text
+const q = ref('')
 
+// Track in-flight deletes to disable buttons
+const deleting = ref(new Set())
+
+// Modal state
+const showConfirm = ref(false)
+const reportToDelete = ref(null)
+
+// ===== Utils =====
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
 
+// ===== Auth (/me) =====
 const fetchMe = async () => {
   loadingUser.value = true
   try {
     const { data } = await axios.get('/me')
     isAdmin.value = !!data?.user?.isAdmin
-  } catch { isAdmin.value = false }
-  finally { loadingUser.value = false }
+  } catch {
+    isAdmin.value = false
+  } finally {
+    loadingUser.value = false
+  }
 }
 
+// ===== List (/api/reports) =====
 const fetchReports = async () => {
   loading.value = true
   error.value = ''
   try {
     const { data } = await axios.get('/api/reports', {
-      params: { q: q.value || undefined } // <-- pass query
+      params: { q: q.value || undefined }
     })
     reports.value = data?.ok ? data.items : (Array.isArray(data) ? data : [])
   } catch (e) {
+    console.error(e)
     error.value = 'Failed to load reports'
   } finally {
     loading.value = false
   }
 }
 
-// tiny debounce helper so we don't spam the API while typing
+// debounce fetch while typing
 let t
 const debouncedFetch = () => { clearTimeout(t); t = setTimeout(fetchReports, 300) }
 
+// ===== Delete flow (with modal) =====
+const onClickDelete = (r) => {
+  reportToDelete.value = r
+  showConfirm.value = true
+}
+
+const onCancelDelete = () => {
+  showConfirm.value = false
+  reportToDelete.value = null
+}
+
+const onConfirmDelete = async () => {
+  const r = reportToDelete.value
+  showConfirm.value = false
+  reportToDelete.value = null
+  if (!r?._id) return
+  await deleteReport(r._id)
+}
+
+const deleteReport = async (id) => {
+  if (!id) return
+  if (!isAdmin.value) {
+    alert('Only admins can delete reports.')
+    return
+  }
+
+  // optimistic remove
+  deleting.value.add(id)
+  const prev = reports.value
+  reports.value = prev.filter(r => r._id !== id)
+
+  try {
+    const res = await axios.delete(`/api/reports/${id}`)
+    if (!res.data?.ok) throw new Error(res.data?.error || 'Unknown delete error')
+  } catch (e) {
+    // rollback if it failed
+    reports.value = prev
+    const status = e?.response?.status
+    const msg = e?.response?.data?.error || e.message || 'Failed to delete report.'
+    alert(`Failed to delete (status ${status ?? 'n/a'}): ${msg}`)
+    console.error('DELETE failed:', e?.response || e)
+  } finally {
+    deleting.value.delete(id)
+  }
+}
+
+// ===== Mount =====
 onMounted(async () => {
   await fetchMe()
   await fetchReports()
@@ -122,15 +200,8 @@ onMounted(async () => {
   background: #242424;
   color: #e0e0e0;
 
-  h1 {
-    font-size: 2.2rem;
-    margin-bottom: .5rem;
-  }
-
-  p {
-    margin-bottom: 1rem;
-    color: #cfcfcf;
-  }
+  h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+  p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
 
 /* Search bar */
@@ -141,7 +212,6 @@ onMounted(async () => {
   align-items: center;
   margin-bottom: 1rem;
 }
-
 .search {
   flex: 1;
   padding: .65rem .85rem;
@@ -156,17 +226,21 @@ onMounted(async () => {
 
 .clear-btn {
   margin-left: .5rem;
-  padding: .5rem .75rem;
-  border-radius: .4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: .5rem;
   border: 1px solid #3a3a3a;
   background: #2b2b2b;
   color: #e0e0e0;
-  font-size: 1.1rem;
-  line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .clear-btn:hover { background:#313131; }
+.clear-btn .material-symbols-outlined { font-size: 22px; line-height: 1; }
 
 /* List container */
 .submissions-list {
@@ -228,21 +302,10 @@ onMounted(async () => {
   border-bottom: 1px solid #3a3a3a;
   transition: background 0.2s ease;
 
-  &:hover {
-    background: #313131;
-  }
+  &:hover { background: #313131; }
 
-  .title {
-    margin: 0 0 .25rem;
-    font-size: 1rem;
-    color: #f0f0f0;
-  }
-
-  .bugtype-text {
-    font-size: .85rem;
-    color: #9ca3af; /* muted gray */
-    text-transform: uppercase;
-  }
+  .title { margin: 0 0 .25rem; font-size: 1rem; color: #f0f0f0; }
+  .bugtype-text { font-size: .85rem; color: #9ca3af; text-transform: uppercase; }
 }
 
 /* Actions column */
@@ -268,16 +331,10 @@ onMounted(async () => {
 /* Mobile responsive */
 @media (max-width: 720px) {
   .list-header { display: none; }
-
   .list-row {
     grid-template-columns: 1fr;
-
     .col { margin-bottom: .25rem; }
-    .col.actions {
-      text-align: left;
-      margin-top: .25rem;
-    }
+    .col.actions { text-align: left; margin-top: .25rem; }
   }
 }
 </style>
-
