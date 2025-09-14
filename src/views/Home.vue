@@ -1,16 +1,14 @@
 <template>
   <main class="home-page">
 
-    <h1>Welcome</h1>
 
-    <!-- 🔎 Search bar with optional clear (×) -->
     <div class="search-bar">
       <input
         v-model="q"
         @input="debouncedFetch"
         @keydown.enter.prevent="fetchReports"
         type="search"
-        placeholder="Search by title or description…"
+        placeholder="Search..."
         class="search"
       />
       <button
@@ -22,9 +20,15 @@
       >
         <span class="material-icons">close</span>
       </button>
+      <select
+      v-model="selectedType"
+      class="bug-type-select"
+      @change="onTypeChange"
+    >
+      <option v-for="bt in bugTypes" :key="bt" :value="bt">{{ bt }}</option>
+    </select>
     </div>
 
-    <!-- List -->
     <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin }">
       <div class="list-header">
         <span class="col topic">Topic</span>
@@ -125,6 +129,14 @@ const totalItems = ref(0)
 const page = ref(1)
 const limit = ref(20)
 const type = ref('')
+const bugTypes = ['ALL', 'AUDIO', 'CRASH', 'GAMEPLAY', 'GRAPHICAL', 'PERFORMANCE', 'OTHER']
+const selectedType = ref('ALL')
+
+function onTypeChange() {
+  type.value = selectedType.value === 'ALL' ? '' : selectedType.value
+  page.value = 1
+  fetchReports()
+}
 
 // Modal state (details)
 const showDetails = ref(false)
@@ -263,6 +275,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
+  gap: 0.5rem;
 }
 .search {
   flex: 1;
@@ -303,7 +316,7 @@ onMounted(async () => {
   overflow: hidden;
   background: #2b2b2b;
 
-  max-height: 65vh;              
+  max-height: 68vh;              
   overflow-y: auto;          
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -378,6 +391,27 @@ onMounted(async () => {
 .btn-danger:hover {
   background: #b91c1c;
   border-color: #991b1b;
+}
+
+.bug-type-select {
+  margin-bottom: .1rem;
+  margin-left: 0.5rem;
+  padding: .65rem .85rem;
+  border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  outline: none;
+  font-weight: 600;
+  height: 36px;
+  cursor: pointer;
+}
+.bug-type-select:hover { border-color: #646cff; }
+.bug
+.bug-type-select option {
+  background: #1f1f1f;
+  color: #e0e0e0;
+
 }
 
 :deep(.pagination-container) {
