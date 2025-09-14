@@ -8,41 +8,68 @@
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
         <span class="col date">Date</span>
+        <span class="col actions" v-if="isAdmin">Actions</span>
       </div>
+
+      <div v-if="loading" class="list-row"><div>Loading…</div></div>
+      <div v-else-if="error" class="list-row"><div>{{ error }}</div></div>
+      <div v-else-if="!reports.length" class="list-row"><div>No reports yet.</div></div>
 
       <div
         v-for="r in reports"
-        :key="r._id.$oid"
+        :key="r._id"
         class="list-row"
       >
         <div class="col topic">
           <h3 class="title">{{ r.title }}</h3>
           <div class="bugtype-text">{{ r.bugType }}</div>
         </div>
-
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
+
+        <div class="col actions" v-if="isAdmin">
+          <button class="btn-danger" @click="deleteReport(r._id)">Delete</button>
+        </div>
       </div>
     </div>
   </main>
 </template>
 
 
+
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
 
+// Send cookies (session) with requests like /me, /auth, /logout
+axios.defaults.withCredentials = true
+
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
-const q = ref('') // optional search box
+
+const isAdmin = ref(false)       // <-- admin flag
+const loadingUser = ref(true)
 
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
 
-const fetchReports = async () => {
-  loading.value = true; error.value = ''
+const fetchMe = async () => {
+  loadingUser.value = true
   try {
-    const { data } = await axios.get('/api/reports', { params: { q: q.value || undefined } })
+    const { data } = await axios.get('/me') // proxied to backend
+    isAdmin.value = !!data?.user?.isAdmin
+  } catch {
+    isAdmin.value = false
+  } finally {
+    loadingUser.value = false
+  }
+}
+
+const fetchReports = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    const { data } = await axios.get('/api/reports')
     reports.value = data?.ok ? data.items : (Array.isArray(data) ? data : [])
   } catch (e) {
     error.value = 'Failed to load reports'
@@ -51,8 +78,26 @@ const fetchReports = async () => {
   }
 }
 
-onMounted(fetchReports)
+const deleteReport = async (id) => {
+  if (!isAdmin.value) return
+  const sure = window.confirm('Delete this report? This cannot be undone.')
+  if (!sure) return
+
+  try {
+    await axios.delete(`/api/reports/${id}`)
+    // remove from local list
+    reports.value = reports.value.filter(r => r._id !== id)
+  } catch (e) {
+    alert('Failed to delete report')
+  }
+}
+
+onMounted(async () => {
+  await fetchMe()
+  await fetchReports()
+})
 </script>
+
 
 
 
@@ -86,10 +131,11 @@ onMounted(fetchReports)
   background: #2b2b2b;
 }
 
+/* Grid layout: Topic | Author | Date | Actions */
 .list-header,
 .list-row {
   display: grid;
-  grid-template-columns: 1.6fr .6fr .4fr; /* Topic | Author | Date */
+  grid-template-columns: 1.4fr .6fr .4fr .3fr;
   gap: 1rem;
   align-items: center;
 }
@@ -125,12 +171,35 @@ onMounted(fetchReports)
 
   .bugtype-text {
     font-size: .85rem;
-    color: #9ca3af; /* subtle grey */
-    text-transform: uppercase; /* optional, makes AUDIO/CRASH stand out */
+    color: #9ca3af; /* muted gray */
+    text-transform: uppercase;
   }
 }
 
-/* Responsive (mobile) */
+/* Actions column */
+.col.actions {
+  text-align: right;
+}
+
+/* Danger button */
+.btn-danger {
+  padding: .4rem .7rem;
+  border-radius: .4rem;
+  border: 1px solid #7f1d1d;
+  background: #991b1b;
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+  border-color: #991b1b;
+}
+
+/* Mobile responsive */
 @media (max-width: 720px) {
   .list-header {
     display: none;
@@ -138,15 +207,12 @@ onMounted(fetchReports)
 
   .list-row {
     grid-template-columns: 1fr;
-
     .col {
       margin-bottom: .25rem;
     }
-
-    .col.author,
-    .col.date {
-      font-size: .9rem;
-      opacity: .9;
+    .col.actions {
+      text-align: left;
+      margin-top: .25rem;
     }
   }
 }
