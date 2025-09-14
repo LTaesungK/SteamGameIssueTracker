@@ -1,5 +1,6 @@
 <template>
   <main class="home-page">
+
     <h1>Home</h1>
     <p>Bug Reports</p>
 
@@ -20,7 +21,7 @@
         aria-label="Clear search"
         title="Clear"
       >
-        ×
+        <span class="material-icons">close</span>
       </button>
     </div>
 
@@ -225,17 +226,21 @@ onMounted(async () => {
 
 .clear-btn {
   margin-left: .5rem;
-  padding: .5rem .75rem;
-  border-radius: .4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: .5rem;
   border: 1px solid #3a3a3a;
   background: #2b2b2b;
   color: #e0e0e0;
-  font-size: 1.1rem;
-  line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .clear-btn:hover { background:#313131; }
+.clear-btn .material-symbols-outlined { font-size: 22px; line-height: 1; }
 
 /* List container */
 .submissions-list {
@@ -245,8 +250,22 @@ onMounted(async () => {
   border-radius: 12px;
   overflow: hidden;
   background: #2b2b2b;
-}
 
+  max-height: 70vh;              
+  overflow-y: auto;          
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.list-header{
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.9rem 1rem;
+  background: #1f1f1f;        
+  border-bottom: 1px solid #3a3a3a;
+  font-weight: 600;
+  color: #d7d7d7;
+}
 /* Default grid: Topic | Author | Date (3 columns) */
 .list-header,
 .list-row {
@@ -255,7 +274,9 @@ onMounted(async () => {
   align-items: center;
   grid-template-columns: 1.6fr .6fr .4fr;
 }
-
+.author, .date { 
+  text-align: center; 
+}
 /* When admin is present, add Actions column (4 columns) */
 .has-actions .list-header,
 .has-actions .list-row {
