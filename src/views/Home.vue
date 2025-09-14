@@ -1,8 +1,7 @@
 <template>
   <main class="home-page">
 
-    <h1>Home</h1>
-    <p>Bug Reports</p>
+    <h1>Welcome</h1>
 
     <!-- 🔎 Search bar with optional clear (×) -->
     <div class="search-bar">
@@ -17,7 +16,7 @@
       <button
         v-if="q"
         class="clear-btn"
-        @click="q=''; fetchReports()"
+        @click="q=''; page=1; fetchReports()"
         aria-label="Clear search"
         title="Clear"
       >
@@ -59,6 +58,17 @@
         </div>
       </div>
     </div>
+
+    <vue-awesome-paginate
+    :total-items="totalItems"
+    :items-per-page="limit"
+    :max-pages-shown="4"
+    v-model="page"
+    @click="pageClickHandler"
+    prev-button-content="<<<"
+    next-button-content=">>>"
+  />
+
   </main>
 
   <!-- Report details modal -->
@@ -97,10 +107,15 @@ const { user, setLogin, logout } = useAuth()  // add
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
-// const isAdmin = ref(false)                  // remove local copy
 const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
+
+// Pagination
+const totalItems = ref(0)
+const page = ref(1)
+const limit = ref(20)
+const type = ref('')
 
 // Modal state (details)
 const showDetails = ref(false)
@@ -140,10 +155,12 @@ const fetchReports = async () => {
   loading.value = true
   error.value = ''
   try {
-    const { data } = await axios.get('/api/reports', {
-      params: { q: q.value || undefined }
-    })
-    reports.value = data?.ok ? data.items : (Array.isArray(data) ? data : [])
+    const url = `/api/reports?q=${encodeURIComponent(q.value)}&type=${encodeURIComponent(type.value)}&page=${page.value}&limit=${limit.value}`
+    const { data } = await axios.get(url, { withCredentials: true })
+
+    const items = Array.isArray(data) ? data : (data.items || [])
+    reports.value = items.map(d => ({ ...d, _id: d._id || d.id })) 
+    totalItems.value = Number(data?.total ?? items.length)  
   } catch (e) {
     console.error(e)
     error.value = 'Failed to load reports'
@@ -152,9 +169,15 @@ const fetchReports = async () => {
   }
 }
 
-// debounce fetch while typing
+// Pager click handler from vue-awesome-paginate
+const pageClickHandler = (newPage) => {
+  if (newPage && newPage !== page.value) page.value = newPage
+  fetchReports()
+}
+
+// debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); t = setTimeout(fetchReports, 300) }
+const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(fetchReports, 300) }
 
 // ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
@@ -271,7 +294,7 @@ onMounted(async () => {
   overflow: hidden;
   background: #2b2b2b;
 
-  max-height: 70vh;              
+  max-height: 65vh;              
   overflow-y: auto;          
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -347,6 +370,37 @@ onMounted(async () => {
   background: #b91c1c;
   border-color: #991b1b;
 }
+
+:deep(.pagination-container) {
+    display: flex;
+    column-gap: 10px;
+    padding-top: 1.5rem;
+  }
+
+  :deep(.paginate-buttons) {
+    height: 30px;
+    width: 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: #3a3a3a;
+    border: 0px solid #3a3a3a;
+    color: #e0e0e0;
+    font-weight: 600;
+  }
+
+  :deep(.paginate-buttons:hover) {
+    background-color: #646cff;
+  }
+
+  :deep(.active-page) {
+    background-color: #3a3a3a;
+    border: 2px solid #646cff;
+    color: white;
+  }
+
+  :deep(.active-page:hover) {
+    background-color: #646cff;
+  }
 
 /* Mobile responsive */
 @media (max-width: 720px) {
