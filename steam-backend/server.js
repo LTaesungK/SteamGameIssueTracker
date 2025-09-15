@@ -19,24 +19,24 @@ passport.use(new SteamStrategy(
     apiKey:    STEAM_API_KEY,
   },
   (identifier, profile, done) => {
-    // profile.id is SteamID64
+    //profile.id is SteamID64
     return done(null, { steamId: profile.id, profile });
   }
 ));
 
 const app = express();
 
-// CORS: allow your Vite app and send cookies
+//CORS: allow your Vite app and send cookies
 app.use(cors({ origin: VUE_ORIGIN, credentials: true }));
 app.use(express.json());
 
-// Session cookie (Lax is fine for localhost cross-port)
 app.use(session({
   secret: "change-me",
   resave: false,
   saveUninitialized: false,
+
   cookie: {
-    sameSite: "lax",   // good for localhost (5173 → 3000)
+    sameSite: "lax",   //good for localhost (5173 → 3000)
     httpOnly: true,
   }
 }));
@@ -70,13 +70,13 @@ let db;
   process.exit(1);
 });
 
-// Health
+//Health
 app.get("/", (_req, res) => res.send("OK"));
 
-// Start Steam auth
+//Start Steam auth
 app.get("/auth/steam", passport.authenticate("steam", { failureRedirect: "/" }));
 
-// Steam callback → save session → redirect to Vue
+//Steam callback → save session → redirect to Vue
 app.get("/auth/steam/return",
   passport.authenticate("steam", { failureRedirect: "/" }),
   async (req, res) => {
@@ -99,7 +99,7 @@ app.get("/auth/steam/return",
   }
 );
 
-// Return current logged-in user (from session)
+//Return current logged-in user (from session)
 app.get("/me", (req, res) => {
   if (req.isAuthenticated && req.isAuthenticated()) {
     return res.json({
@@ -113,14 +113,14 @@ app.get("/me", (req, res) => {
   res.status(401).json({ ok: false, error: "Not logged in" });
 });
 
-// Logout and clear session
+//Logout and clear session
 app.post("/logout", (req, res) => {
   req.logout?.(() => {
     req.session?.destroy?.(() => res.json({ ok: true }));
   });
 });
 
-// Submit bug reports
+//Submit bug reports
 app.post("/api/report", async (req, res) => {
   if (!req.is("application/json")) {
     return res.status(400).json({ error: "Expected application/json" });
@@ -157,7 +157,7 @@ app.post("/api/report", async (req, res) => {
   }
 });
 
-// GET /api/reports  → list reports (with optional q/type/page/limit)
+//GET /api/reports  → list reports (with optional q/type/page/limit)
 app.get("/api/reports", async (req, res) => {
   try {
     const { q, type, page = 1, limit = 50 } = req.query;
@@ -192,12 +192,12 @@ app.get("/api/reports", async (req, res) => {
   }
 });
 
-// DELETE /api/reports/:id  → admin only
+//DELETE /api/reports/:id  → admin only
 app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Support both ObjectId-based docs and any legacy string _id docs
+    //Support both ObjectId-based docs and any legacy string _id docs
     const or = [{ _id: id }];
     if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
 
@@ -214,5 +214,5 @@ app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`✅ Backend running on http://localhost:${PORT}`);
+  console.log(`Backend running on http://localhost:${PORT}`);
 });
