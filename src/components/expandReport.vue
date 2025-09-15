@@ -70,4 +70,10 @@ const emitClose = () => emit('close')
   font-size:1.3rem; cursor:pointer;
 }
 .cd-x:hover{ color:#fff; }
+
+@media (max-width:768px){
+  .cd-modal{
+    margin-right: 0rem;
+  }
+}
 </style>

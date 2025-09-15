@@ -66,7 +66,7 @@
     <vue-awesome-paginate
     :total-items="totalItems"
     :items-per-page="limit"
-    :max-pages-shown="5"
+    :max-pages-shown="3"
     v-model="page"
     @click="pageClickHandler"
   >
@@ -445,13 +445,93 @@ onMounted(async () => {
     background-color: #646cff;
   }
 
-/* Mobile responsive */
 @media (max-width: 720px) {
   .list-header { display: none; }
+
+  .list-row .col.author,
+  .list-row .col.date {
+    display: none;
+  }
+
+  .has-actions .list-row {
+  grid-template-columns: 1.4fr .3fr;
+}
+
   .list-row {
     grid-template-columns: 1fr;
+    &:hover { background: #313131; }
     .col { margin-bottom: .25rem; }
-    .col.actions { text-align: left; margin-top: .25rem; }
+
+    .col.actions {  
+      text-align: left;
+      margin-top: .25rem; 
+    }
   }
+
+  .submissions-list {
+    max-height: 62vh;
+    margin-left: 4rem;
+    max-width: 37vh;
+  }
+
+  :deep(.pagination-container) {
+    display: flex;
+    column-gap: 5px;
+    padding-top: 1rem;
+    margin-right: 2.5rem;
+    max-width: 20vh;
+    size: 0.1rem;
+  }
+
+  :deep(.paginate-buttons) {
+    height: 25px;
+    width: 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: #3a3a3a;
+    border: 0px solid #3a3a3a;
+    color: #e0e0e0;
+    font-weight: 600;
+    font-size: 0.7rem;
+  }
+
+  :deep(.paginate-buttons:hover) {
+    background-color: #646cff;
+  }
+
+  :deep(.active-page) {
+    background-color: #3a3a3a;
+    border: 2px solid #646cff;
+    color: white;
+  }
+
+  :deep(.active-page:hover) {
+    background-color: #646cff;
+  }
+  
+  .search-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-auto-rows: 36px;
+    grid-template-areas:
+      "input clear"
+      "select select";
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    max-width: 37vh;
+    margin-left: 4.5rem;
+  }
+  .search { grid-area: input; }
+  .clear-btn { 
+    grid-area: clear; 
+    margin-left: 0;
+    margin-right: .3rem; 
+  }
+  .bug-type-select {
+    grid-area: select;
+    width: 48%;
+    margin-left: 4.5rem;
+  }
+
 }
 </style>
