@@ -124,7 +124,7 @@ const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
 
-// Pagination
+// Pagination and filter
 const totalItems = ref(0)
 const page = ref(1)
 const limit = ref(20)
