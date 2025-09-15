@@ -17,4 +17,14 @@
 h1 { font-size: 2rem; margin-bottom: .5rem; }
 p  { margin-bottom: 1rem; }
 .btn { padding:.6em 1.2em; border-radius:8px; background:#646cff; color:#e5e7eb; font-weight:700; text-decoration:none; }
+
+@media (max-width: 768px) {
+  .logout{
+    max-height: 60vh;
+  }
+  h1, p, .btn {
+    font-size: 1rem;
+    margin-left: 3rem;
+  }
+}
 </style>
