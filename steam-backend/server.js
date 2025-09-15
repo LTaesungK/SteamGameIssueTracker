@@ -45,11 +45,27 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // --- Admin guard middleware ---
-function requireAdmin(req, res, next) {
-  if (req.session?.isAdmin === true || db.collection("admins").findOne({
-        $or: [{ id: req.user.steamId }, { steamId: req.user.steamId }]
-      })) return next();
-  return res.status(403).json({ ok: false, error: "Forbidden: admin only" });
+async function requireAdmin(req, res, next) {
+  try {
+    //if (req.session?.isAdmin === true) return next();
+
+    const steamId = req.user?.steamId;
+    if (!steamId) return res.status(401).json({ ok: false, error: "Unauthorized" });
+
+    const adminDoc = await db.collection("admins").findOne({
+      $or: [{ id: steamId }, { steamId }]
+    });
+
+    if (adminDoc) {
+      req.session.isAdmin = true;
+      await new Promise(r => req.session.save(r));
+      return next();
+    }
+    return res.status(403).json({ ok: false, error: "Forbidden: admin only" });
+  } catch (e) {
+    console.error("requireAdmin error:", e);
+    return res.status(500).json({ ok: false, error: "Server error" });
+  }
 }
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://willparkes99_db_user:elJZBEYkl6fhvMrs@cluster0.anvidp2.mongodb.net/";
@@ -206,6 +222,7 @@ app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
     if (result.deletedCount === 0) {
       return res.status(404).json({ ok: false, error: "Not found" });
     }
+    console.log(`Report: ${id} | Deleted by admin: ${req.user.steamId}`);
     return res.json({ ok: true });
   } catch (e) {
     console.error("DELETE /api/reports/:id error:", e);
