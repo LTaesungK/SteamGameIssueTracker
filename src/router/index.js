@@ -11,9 +11,10 @@ const router = createRouter({
     { path: '/', component: Home },
     { path: '/infographics', component: Infographics},
     { path: '/current', component: Current },
-    { path: '/about', component: () => import('../views/About.vue') },
-    { path: '/login-success', component: LoginSuccess },
-    { path: '/logout', component: Logout },
+  { path: '/about', component: () => import('../views/About.vue') },
+  { path: '/login-success', component: LoginSuccess },
+  { path: '/logout', component: Logout },
+  { path: '/report', component: () => import('../components/reportForm.vue') },
   ],
 })
 

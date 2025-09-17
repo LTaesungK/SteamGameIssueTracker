@@ -3,11 +3,17 @@
     <strong class="brand">EZReport</strong>
     <div class="spacer" />
     <div v-if="user" class="user">
+      <router-link class="btn steam" to="/current">
+        <span class="material-icons" style="vertical-align:middle; margin-right:.5rem">add_task</span>
+        <span class="text">Create Report</span>
+      </router-link>
       <img :src="user.profile?.photos?.[2]?.value || user.profile?.avatarfull" class="avatar" alt="avatar" />
       <span class="name">{{ user.profile?.displayName || user.profile?.personaname }}</span>
       <button class="btn outline" @click="handleLogout">Log out</button>
     </div>
-    <button v-else class="btn steam" @click="loginWithSteam">Login with Steam</button>
+    <button v-else class="btn steam image-btn" @click="loginWithSteam" aria-label="Login with Steam">
+  <img src="../assets/STEAMSignIn.png" alt="Login with Steam" />
+    </button>
   </header>
 </template>
 
@@ -22,6 +28,7 @@ const loginWithSteam = () => {
   window.location.href = 'http://localhost:3000/auth/steam'
 }
 
+
 const handleLogout = async () => {
   await fetch('http://localhost:3000/logout', {
     method: 'POST',
@@ -29,6 +36,10 @@ const handleLogout = async () => {
   })
   logout()
   router.push('/logout')
+}
+
+const createReport = () => {
+  router.push('/report')
 }
 
 import { onMounted } from 'vue'
@@ -56,6 +67,8 @@ onMounted(async () => {
 .avatar { width:28px; height:28px; border-radius:9999px; }
 .name { font-weight:600; }
 .btn { padding:.5rem .9rem; border-radius:.6rem; border:none; cursor:pointer; font-weight:700; }
+.image-btn { padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.image-btn img { height:36px; width:auto; display:block; }
 .btn.steam { background:#646cff; color:#e5e7eb; }
 .btn.outline { background:transparent; border:1px solid #646cff; color:#e5e7eb; }
 </style>
