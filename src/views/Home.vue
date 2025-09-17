@@ -49,7 +49,7 @@
       >
         <div class="col topic">
           <h3 class="title">{{ r.title }}</h3>
-          <div class="bugtype-text">{{ r.bugType }}</div>
+          <div class="bugtype-text" :style="{backgroundColor: getTagColor(r.bugType)}"> {{ r.bugType }} </div>
         </div>
 
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
@@ -187,6 +187,25 @@ const fetchReports = async () => {
     error.value = 'Failed to load reports'
   } finally {
     loading.value = false
+  }
+}
+
+  const getTagColor = (bugType) => {
+  switch (bugType?.toLowerCase()) {
+    case 'audio':
+      return '#5865f233'; // dark blue 
+    case 'crash':
+      return '#ed424533'; // dark blood red 
+    case 'gameplay':
+      return '#00adef33'; // light grey blue 
+    case 'graphical':
+      return '#fee75c33'; // yellow/gold
+    case 'performance':
+      return '#57f28733'; // dark green
+    case 'other':
+      return '#4b5563'; // gray
+    default:
+      return '#eb459e33'; // pink?
   }
 }
 
@@ -370,7 +389,18 @@ onMounted(async () => {
   &:hover { background: #313131; }
 
   .title { margin: 0 0 .25rem; font-size: 1rem; color: #f0f0f0; }
-  .bugtype-text { font-size: .85rem; color: #9ca3af; text-transform: uppercase; }
+  .bugtype-text {
+    display: inline-block;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-style: italic;
+    text-transform: uppercase;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+  }
 }
 
 /* Actions column */
