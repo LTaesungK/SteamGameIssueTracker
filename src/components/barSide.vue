@@ -1,4 +1,3 @@
-
 <!-- TODO: fix inaccurate naming conventions for stuff -->
 
 <template>
@@ -24,7 +23,7 @@
                 <span class="text">Infographics</span>
             </router-link>
 
-            <router-link class="button" to ="/current">
+            <router-link class="button" to ="/submitreport">
                 <span class="material-icons">add_task</span>
                 <span class="text">Create Report</span>
             </router-link>
@@ -50,17 +49,17 @@ const ToggleMenu = () => {
 
 <style lang="scss" scoped>
 aside {
-    
     display: flex;
     flex-direction: column;
     width: calc(2rem + 32px);
-    min-height: 100vh;
-    overflow: hidden;
+    height: 100vh; /* fallback */
+    overflow: auto; /* allow internal scrolling if content is long */
     padding : 1rem;
-    position: absolute;
+    position: fixed; /* keep sidebar visible while page scrolls */
+    left: 0;
+    top: var(--nav-height);
+    height: calc(100vh - var(--nav-height));
     z-index: 99;
-
-
 
     background-color: #333;
     color: var(--light);
@@ -158,7 +157,7 @@ aside {
         }
     }
     @media (max-width: 768px) {
-        position: absolute;
+        position: fixed;
         z-index: 99;
 
     

@@ -3,7 +3,7 @@
     <strong class="brand">EZReport</strong>
     <div class="spacer" />
     <div v-if="user" class="user">
-      <router-link class="btn steam" to="/current">
+      <router-link v-if="!isOnSubmitReport" class="btn steam" to="/submitreport">
         <span class="material-icons" style="vertical-align:middle; margin-right:.5rem">add_task</span>
         <span class="text">Create Report</span>
       </router-link>
@@ -19,10 +19,14 @@
 
 <script setup>
 import { useAuth } from '../stores/auth.js'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted } from 'vue'
 
 const { user, setLogin, logout } = useAuth()
 const router = useRouter()
+const route = useRoute()
+
+const isOnSubmitReport = computed(() => route.path === '/submitreport')
 
 const loginWithSteam = () => {
   window.location.href = 'http://localhost:3000/auth/steam'
@@ -42,7 +46,6 @@ const createReport = () => {
   router.push('/report')
 }
 
-import { onMounted } from 'vue'
 onMounted(async () => {
   try {
     const res = await fetch('http://localhost:3000/me', { credentials: 'include' })
@@ -59,16 +62,31 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.nav { display:flex; align-items:center; gap:12px; padding:14px 18px; margin-bottom:0px;
-       background:#333; color:#e5e7eb; border:0px solid #10b981; border-radius:0px; }
-.brand { font-weight:800; }
-.spacer { flex:1; }
-.user { display:flex; align-items:center; gap:.6rem; }
-.avatar { width:28px; height:28px; border-radius:9999px; }
-.name { font-weight:600; }
-.btn { padding:.5rem .9rem; border-radius:.6rem; border:none; cursor:pointer; font-weight:700; }
-.image-btn { padding:0; display:inline-flex; align-items:center; justify-content:center; }
-.image-btn img { height:36px; width:auto; display:block; }
-.btn.steam { background:#646cff; color:#e5e7eb; }
-.btn.outline { background:transparent; border:1px solid #646cff; color:#e5e7eb; }
+/* Navbar fixed to top and uses --nav-height from root */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #333;
+  color: #e5e7eb;
+  border-radius: 0;
+  z-index: 1000;
+}
+.nav .brand { margin-left: 8px; }
+.brand { font-weight: 800; }
+.spacer { flex: 1; }
+.user { display: flex; align-items: center; gap: .6rem; }
+.avatar { width: 28px; height: 28px; border-radius: 9999px; }
+.name { font-weight: 600; }
+.btn { padding: .5rem .9rem; border-radius: .6rem; border: none; cursor: pointer; font-weight: 700; }
+.image-btn { padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.image-btn img { height: 36px; width: auto; display: block; }
+.btn.steam { background: #646cff; color: #e5e7eb; }
+.btn.outline { background: transparent; border: 1px solid #646cff; color: #e5e7eb; }
 </style>

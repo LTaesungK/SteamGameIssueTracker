@@ -14,7 +14,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 100vh;
+    min-height: 100%;
     padding: 2rem;
     background-color: #242424;
     color: #e0e0e0;
