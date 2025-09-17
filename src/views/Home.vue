@@ -84,14 +84,12 @@
 
   </main>
 
-  <!-- Report details modal -->
   <ExpandReport
     :open="showDetails"
     :report="selectedReport"
     @close="showDetails = false; selectedReport = null"
   />
 
-  <!-- Confirm dialog -->
   <ConfirmDelete
     id="delete-report"
     :open="showConfirm"
@@ -287,7 +285,6 @@ onMounted(async () => {
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
 
-/* Search bar */
 .search-bar {
   width: 100%;
   max-width: 1100px;
@@ -326,16 +323,14 @@ onMounted(async () => {
 .clear-btn:hover { background:#313131; }
 .clear-btn .material-symbols-outlined { font-size: 22px; line-height: 1; }
 
-/* List container */
 .submissions-list {
   width: 100%;
   max-width: 1100px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
-  overflow: visible; /* allow page to scroll instead of the box */
+  overflow: visible;
   background: #2b2b2b;
 
-  /* Let the list expand to fit content so the page height matches the box */
   max-height: none;
   overflow-y: visible;
   overflow-x: hidden;
@@ -351,7 +346,6 @@ onMounted(async () => {
   font-weight: 600;
   color: #d7d7d7;
 }
-/* Default grid: Topic | Author | Date (3 columns) */
 .list-header,
 .list-row {
   display: grid;
@@ -362,10 +356,9 @@ onMounted(async () => {
 .author, .date { 
   text-align: center; 
 }
-/* When admin is present, add Actions column (4 columns) */
 .has-actions .list-header,
 .has-actions .list-row {
-  grid-template-columns: 1.4fr .6fr .4fr .3fr; /* Topic | Author | Date | Actions */
+  grid-template-columns: 1.4fr .6fr .4fr .3fr;
 }
 
 .list-header {
@@ -404,10 +397,8 @@ onMounted(async () => {
   }
 }
 
-/* Actions column */
 .col.actions { text-align: right; }
 
-/* Danger button */
 .btn-danger {
   padding: .4rem .7rem;
   border-radius: .4rem;
@@ -500,10 +491,9 @@ onMounted(async () => {
   }
 
   .submissions-list {
-    /* On small screens allow the list to grow with content instead of scrolling */
     max-height: none;
     overflow: visible;
-    margin-left: 0; /* remove offset so content is centered with page */
+    margin-left: 0;
     max-width: 100%;
   }
 

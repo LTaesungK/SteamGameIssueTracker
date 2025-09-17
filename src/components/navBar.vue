@@ -1,5 +1,8 @@
 <template>
   <header class="nav">
+    <button class="mobile-menu" aria-label="Open menu" @click="$emit('toggle-sidebar')">
+      <span class="material-icons">menu</span>
+    </button>
     <strong class="brand">EZReport</strong>
     <div class="spacer" />
     <div v-if="user" class="user">
@@ -9,7 +12,7 @@
       </router-link>
       <img :src="user.profile?.photos?.[2]?.value || user.profile?.avatarfull" class="avatar" alt="avatar" />
       <span class="name">{{ user.profile?.displayName || user.profile?.personaname }}</span>
-      <button class="btn outline" @click="handleLogout">Log out</button>
+      <button class="btn outline" @click="handleLogout">LOG OUT</button>
     </div>
     <button v-else class="btn steam image-btn" @click="loginWithSteam" aria-label="Login with Steam">
   <img src="../assets/STEAMSignIn.png" alt="Login with Steam" />
@@ -18,6 +21,7 @@
 </template>
 
 <script setup>
+const emit = defineEmits(['toggle-sidebar'])
 import { useAuth } from '../stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onMounted } from 'vue'
@@ -78,6 +82,17 @@ onMounted(async () => {
   border-radius: 0;
   z-index: 1000;
 }
+.mobile-menu { display: none; background: none; border: none; color: inherit; }
+.mobile-menu .material-icons { font-size: 1.6rem }
+
+@media (max-width: 768px) {
+  .brand { font-size: 0.95rem }
+  .user .text { display: none }
+}
+
+@media (max-width: 480px) {
+  .mobile-menu { display: inline-flex; margin-right: .5rem }
+}
 .nav .brand { margin-left: 8px; }
 .brand { font-weight: 800; }
 .spacer { flex: 1; }
@@ -89,4 +104,28 @@ onMounted(async () => {
 .image-btn img { height: 36px; width: auto; display: block; }
 .btn.steam { background: #646cff; color: #e5e7eb; }
 .btn.outline { background: transparent; border: 1px solid #646cff; color: #e5e7eb; }
+
+.btn, .btn .text { text-decoration: none; text-decoration-skip-ink: none; }
+
+.btn.steam { box-shadow: none; }
+.btn.steam:hover,
+.btn.steam:focus,
+.btn.steam:focus-visible {
+  box-shadow: 0 18px 60px rgba(100,108,255,0.60), 0 10px 30px rgba(100,108,255,0.40), 0 4px 12px rgba(100,108,255,0.22) inset;
+}
+.btn.steam:active { box-shadow: 0 12px 40px rgba(100,108,255,0.50), 0 6px 18px rgba(100,108,255,0.34) inset; }
+
+.btn { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 90ms ease, box-shadow 240ms ease; }
+
+.btn.outline:hover,
+.btn.outline:focus,
+.btn.outline:focus-visible {
+  background: #646cff;
+  color: #e5e7eb;
+  border-color: transparent;
+}
+
+.btn.outline:active {
+  transform: translateY(1px);
+}
 </style>

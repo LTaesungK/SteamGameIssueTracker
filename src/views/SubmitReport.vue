@@ -1,5 +1,5 @@
 <template>
-    <main class="current-reports-page">
+    <main class="current-reports-page center-viewport-absolute center-viewport--column">
         <div class="form-container">
             <report-form v-if="!showPopup" @success="showPopupMsg('success')" @failure="showPopupMsg('error')" />
         </div>
@@ -23,40 +23,26 @@ function showPopupMsg(type) {
 
 <style lang="scss" scoped>
 .current-reports-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100%;
-    padding-top: 1rem;
     position: relative;
     z-index: 1;
-}
-
-.centered-title {
-    text-align: center;
-    margin-bottom: 2rem;
 }
 
 .form-container {
     display: flex;
     justify-content: center;
-    width: 100%;
+    width: auto;
 }
 
 .form-container > * {
-    width: 400px;
-    max-width: 100%;
+    width: 480px;
+    max-width: 90vw;
 }
 
 @media (max-width: 768px) {
     .form-container > * {
-        width: 74%;
-        padding-left: 1.7rem;
-
-    }
-    .centered-title {
-        font-size: 1.5rem;
-        margin: 1rem;
+        width: 90%;
+        padding-left: 0;
+        padding-right: 0;
     }
 }
 

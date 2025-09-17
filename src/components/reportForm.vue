@@ -106,14 +106,15 @@ async function handleSubmit(data) {
   width: 100%;
   display: block;
 }
+
 .centered-form {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 60vh;
   padding: 2rem 1rem;
   box-sizing: border-box;
   flex-direction: column;
+  width: 100%;
 }
 
 .centered-form .formkit-form {
