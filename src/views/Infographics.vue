@@ -1,6 +1,6 @@
 <template>
     <main class="infographics-page">
-        <h1>Charts</h1>
+        <!--<h1>Charts</h1>
         <p v-if="loading">Loading reports...</p>
         <p v-else-if="error">{{ error }}</p>
         <div v-else>
@@ -11,9 +11,14 @@
                 {{ bugType }}: {{ count }}
                 </li>
             </ul>
+        </div> -->
+        <h1>Pie Chart</h1>
+        <div class="chart-container">
+            <VueUiDonut :config="configPie" :dataset="datasetPie" />
         </div>
-        <div :style="{ width: '600px' }">
-            <VueUiDonut :config="config" :dataset="dataset" />
+        <h1>Stackbar Chart</h1>
+        <div class="chart-container">
+            <VueUiStackbar :config="configStack" :dataset="datasetStack" />
         </div>
     </main>
   </template>
@@ -22,7 +27,9 @@
   import { ref, onMounted, computed} from 'vue'
   import { fetchAllReports } from '../utility/fetchAllReports.js'
   import { createPieChart } from '../utility/createPieChart.js'
+  import { createStackChart } from '../utility/createStackChart.js'
   import { VueUiDonut } from 'vue-data-ui'
+  import { VueUiStackbar } from "vue-data-ui";
   import 'vue-data-ui/style.css'
 
   const reports = ref([])
@@ -31,7 +38,7 @@
   const q = ref('')
   const type = ref('')
 
-  const dataset = [
+  const datasetPie = [
   { name: 'Audio', values: [182], color: '#5865f2' },
   { name: 'Crash', values: [170], color: '#ed4245' },
   { name: 'Gameplay', values: [191], color: '#00adef' },
@@ -39,7 +46,41 @@
   { name: 'Performance', values: [188], color: '#57f287' },
   { name: 'Other', values: [195], color: '#4b5563' }
 ]
-    const { config } = createPieChart(dataset);
+
+const datasetStack = [
+  {
+    name: 'Audio',
+    series: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65],
+    color: '#5865f2', // Dark blue
+  },
+  {
+    name: 'Crash',
+    series: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+    color: '#ed4245', // Dark blood red
+  },
+  {
+    name: 'Gameplay',
+    series: [12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78],
+    color: '#00adef', // Light grey blue
+  },
+  {
+    name: 'Graphical',
+    series: [8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96],
+    color: '#fee75c', // Yellow/gold
+  },
+  {
+    name: 'Performance',
+    series: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75],
+    color: '#57f287', // Dark green
+  },
+  {
+    name: 'Other',
+    series: [7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84],
+    color: '#4b5563', // Gray
+  },
+]
+    const { config: configPie } = createPieChart(datasetPie);
+    const { config: configStack } = createPieChart(datasetStack);
 
   const bugTypeCounts = computed(() => {
     const counts = {}
@@ -86,4 +127,12 @@
       color: #fff;
     }
   }
+
+  .chart-container {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 0 auto;
+  padding: 1rem;
+}
   </style>

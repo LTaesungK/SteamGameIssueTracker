@@ -243,7 +243,7 @@ export const createPieChart = (dataset) => {
     })
 
     console.log('Config:', config.value)
-    console.log('Dataset:', dataset);
+    console.log('Dataset:', dataset)
 
   return { config, dataset };
 };
