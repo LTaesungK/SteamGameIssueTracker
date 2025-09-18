@@ -1,6 +1,5 @@
 <template>
     <main class="current-reports-page">
-        <h1 class="centered-title">Submit Your Report</h1>
         <div class="form-container">
             <report-form v-if="!showPopup" @success="showPopupMsg('success')" @failure="showPopupMsg('error')" />
         </div>

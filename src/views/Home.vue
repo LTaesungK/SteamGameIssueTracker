@@ -314,11 +314,12 @@ onMounted(async () => {
   max-width: 1100px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible; /* allow page to scroll instead of the box */
   background: #2b2b2b;
 
-  max-height: 68vh;              
-  overflow-y: auto;          
+  /* Let the list expand to fit content so the page height matches the box */
+  max-height: none;
+  overflow-y: visible;
   overflow-x: hidden;
   overscroll-behavior: contain;
 }
@@ -481,9 +482,11 @@ onMounted(async () => {
   }
 
   .submissions-list {
-    max-height: 62vh;
-    margin-left: 4rem;
-    max-width: 37vh;
+    /* On small screens allow the list to grow with content instead of scrolling */
+    max-height: none;
+    overflow: visible;
+    margin-left: 0; /* remove offset so content is centered with page */
+    max-width: 100%;
   }
 
   :deep(.pagination-container) {
@@ -530,8 +533,8 @@ onMounted(async () => {
       "select select";
     gap: 0.5rem;
     margin-bottom: 0.5rem;
-    max-width: 37vh;
-    margin-left: 4.5rem;
+    max-width: 100%;
+    margin-left: 0;
   }
   .search { grid-area: input; }
   .clear-btn { 
@@ -542,8 +545,9 @@ onMounted(async () => {
   .bug-type-select {
     grid-area: select;
     width: 48%;
-    margin-left: 4.5rem;
+    margin-left: 0;
   }
 
 }
+
 </style>

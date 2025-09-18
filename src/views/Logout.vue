@@ -24,7 +24,6 @@ p  { margin-bottom: 1rem; }
   }
   h1, p, .btn {
     font-size: 1rem;
-    margin-left: 3rem;
   }
 }
 </style>
