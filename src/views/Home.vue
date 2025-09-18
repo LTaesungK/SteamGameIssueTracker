@@ -29,12 +29,13 @@
     </select>
     </div>
 
-    <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin }">
+  <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin && !viewAsUser }">
       <div class="list-header">
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
         <span class="col date">Date</span>
-        <span class="col actions" v-if="user?.isAdmin">Actions</span>
+        <span class="col likes">Likes</span>
+        <span class="col actions" v-if="user?.isAdmin && !viewAsUser">Actions</span>
       </div>
 
       <div v-if="loading" class="list-row"><div>Loading…</div></div>
@@ -55,10 +56,19 @@
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
 
-        <div class="col actions" v-if="user?.isAdmin">
-          <button class="btn-danger" :disabled="deleting.has(r._id)" @click.stop="onClickDelete(r)">
-            {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
-          </button>
+        <div class="col likes">
+          <div class="like-wrap">
+            <span class="like-symbol material-icons" :class="{ liked: r.liked }">thumb_up</span>
+            <span class="like-count">{{ r.likeCount || 0 }}</span>
+          </div>
+        </div>
+
+        <div class="col actions">
+          <div v-if="user?.isAdmin && !viewAsUser" style="display:inline-block;margin-left:8px;">
+            <button class="btn-danger" :disabled="deleting.has(r._id)" @click.stop="onClickDelete(r)">
+              {{ deleting.has(r._id) ? 'Deleting…' : 'Delete' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -87,7 +97,11 @@
   <ExpandReport
     :open="showDetails"
     :report="selectedReport"
+    :liked="selectedReport?.liked"
+    :likeCount="selectedReport?.likeCount"
+    :canLike="!!user"
     @close="showDetails = false; selectedReport = null"
+    @toggle-like="(r) => toggleLike(r)"
   />
 
   <ConfirmDelete
@@ -107,12 +121,12 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
-import { useAuth } from '../stores/auth.js'   // add
+import { useAuth } from '../stores/auth.js'
 
 axios.defaults.withCredentials = true
 
 // Auth store
-const { user, setLogin, logout } = useAuth()  // add
+const { user, setLogin, logout, viewAsUser } = useAuth()
 
 // ===== State =====
 const reports = ref([])
@@ -121,6 +135,7 @@ const error = ref('')
 const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
+const liking = ref(new Set())
 
 // Pagination and filter
 const totalItems = ref(0)
@@ -263,7 +278,55 @@ const deleteReport = async (id) => {
   }
 }
 
-// ===== Mount =====
+const toggleLike = async (report) => {
+  if (!report || !report._id) return
+  if (!user.value) {
+    alert('Please log in to like reports.')
+    return
+  }
+
+  const id = report._id
+  liking.value.add(id)
+  const prevReports = reports.value.map(r => ({ ...r }))
+  const prevSelected = selectedReport.value ? { ...selectedReport.value } : null
+  reports.value = reports.value.map(r => {
+    if (r._id !== id) return r
+    const liked = !r.liked
+    const count = (r.likeCount || 0) + (liked ? 1 : -1)
+    return { ...r, liked, likeCount: Math.max(0, count) }
+  })
+
+  if (selectedReport.value && selectedReport.value._id === id) {
+    const cur = selectedReport.value
+    const liked = !cur.liked
+    const count = (cur.likeCount || 0) + (liked ? 1 : -1)
+    selectedReport.value = { ...cur, liked, likeCount: Math.max(0, count) }
+  }
+
+  try {
+  const url = `/api/reports/${encodeURIComponent(id)}/like`
+  const res = await axios.post(url)
+    if (!res.data?.ok) throw new Error(res.data?.error || 'Like failed')
+    const { liked, count } = res.data
+    reports.value = reports.value.map(r => r._id === id ? { ...r, liked, likeCount: count } : r)
+    if (selectedReport.value && selectedReport.value._id === id) {
+      selectedReport.value = { ...selectedReport.value, liked, likeCount: count }
+    }
+  } catch (e) {
+    reports.value = prevReports
+    if (prevSelected) selectedReport.value = prevSelected
+    const status = e?.response?.status
+    const body = e?.response?.data
+    const reqUrl = e?.config?.url
+    const reqMethod = e?.config?.method
+    const msg = body?.error || e.message || 'Failed to like report.'
+    alert(`Failed to like (status ${status ?? 'n/a'}): ${msg}`)
+    console.error('Like failed:', { status, body, reqUrl, reqMethod, error: e })
+  } finally {
+    liking.value.delete(id)
+  }
+}
+
 onMounted(async () => {
   await fetchMe()
   await fetchReports()
@@ -302,6 +365,9 @@ onMounted(async () => {
   color: #e0e0e0;
   outline: none;
 }
+
+.like-symbol { font-size: 16px; vertical-align: middle; margin-left: .5rem; color: #cfcfcf; opacity: 0.9; }
+.like-symbol.liked { color: #646cff; opacity: 1; }
 .search::placeholder { color: #9aa0a6; }
 .search:focus { border-color: #646cff; }
 
@@ -351,15 +417,27 @@ onMounted(async () => {
   display: grid;
   gap: 1rem;
   align-items: center;
-  grid-template-columns: 1.6fr .6fr .4fr;
+  grid-template-columns: 1.6fr .6fr .4fr .32fr;
 }
 .author, .date { 
   text-align: center; 
 }
 .has-actions .list-header,
 .has-actions .list-row {
-  grid-template-columns: 1.4fr .6fr .4fr .3fr;
+  grid-template-columns: 1.2fr .6fr .4fr .32fr .3fr;
 }
+
+.list-header .col.topic, .list-row .col.topic { grid-column: 1; }
+.list-header .col.author, .list-row .col.author { grid-column: 2; }
+.list-header .col.date, .list-row .col.date { grid-column: 3; }
+.list-header .col.likes, .list-row .col.likes { grid-column: 4; }
+.list-header .col.actions, .list-row .col.actions { grid-column: 5; }
+
+.has-actions .list-header .col.topic, .has-actions .list-row .col.topic { grid-column: 1; }
+.has-actions .list-header .col.author, .has-actions .list-row .col.author { grid-column: 2; }
+.has-actions .list-header .col.date, .has-actions .list-row .col.date { grid-column: 3; }
+.has-actions .list-header .col.likes, .has-actions .list-row .col.likes { grid-column: 4; }
+.has-actions .list-header .col.actions, .has-actions .list-row .col.actions { grid-column: 5; }
 
 .list-header {
   padding: 0.9rem 1rem;
@@ -399,6 +477,11 @@ onMounted(async () => {
 
 .col.actions { text-align: right; }
 
+.col.likes { text-align: right; }
+
+.like-symbol { font-size: 18px; vertical-align: middle; margin-right: .4rem; color: #cfcfcf; }
+.like-symbol.liked { color: #646cff; }
+
 .btn-danger {
   padding: .4rem .7rem;
   border-radius: .4rem;
@@ -414,6 +497,17 @@ onMounted(async () => {
   background: #b91c1c;
   border-color: #991b1b;
 }
+
+.like-wrap { display: inline-flex; align-items: center; gap: 0.45rem; }
+.btn-like {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid #3a3a3a;
+  background: #2b2b2b; color: #e0e0e0; cursor: pointer; padding: 0;
+}
+.btn-like .material-icons { font-size: 18px; }
+.btn-like.liked { background: #646cff; border-color: #646cff; color: #fff; }
+.btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
+.like-count { font-weight: 700; color: #e0e0e0; }
 
 .bug-type-select {
   margin-bottom: .1rem;
@@ -471,13 +565,14 @@ onMounted(async () => {
   .list-header { display: none; }
 
   .list-row .col.author,
-  .list-row .col.date {
+  .list-row .col.date,
+  .list-row .col.likes {
     display: none;
   }
 
   .has-actions .list-row {
-  grid-template-columns: 1.4fr .3fr;
-}
+    grid-template-columns: 1fr .3fr;
+  }
 
   .list-row {
     grid-template-columns: 1fr;

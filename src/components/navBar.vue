@@ -63,10 +63,10 @@ onMounted(async () => {
     logout()
   }
 })
+
 </script>
 
 <style scoped>
-/* Navbar fixed to top and uses --nav-height from root */
 .nav {
   position: fixed;
   top: 0;

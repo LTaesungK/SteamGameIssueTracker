@@ -178,8 +178,7 @@ app.post("/api/report", async (req, res) => {
   }
 });
 
-//GET /api/reports  → list reports (with optional q/type/page/limit)
-app.get("/api/reports", async (req, res) => {
+ app.get("/api/reports", async (req, res) => {
   try {
     const { q, type, page = 1, limit = 50 } = req.query;
 
@@ -202,7 +201,16 @@ app.get("/api/reports", async (req, res) => {
       .limit(pageSize);
 
     const docs = await cursor.toArray();
-    const items = docs.map(d => ({ ...d, _id: d._id.toString() }));
+    let items = docs.map(d => ({ ...d, _id: d._id.toString() }));
+
+    if (req.user?.steamId) {
+      const ids = items.map(i => i._id);
+      const likedDocs = await db.collection("likes").find({ steamId: req.user.steamId, reportId: { $in: ids } }).toArray();
+      const likedSet = new Set(likedDocs.map(d => d.reportId));
+      items = items.map(it => ({ ...it, liked: likedSet.has(it._id), likeCount: it.likeCount || 0 }));
+    } else {
+      items = items.map(it => ({ ...it, liked: false, likeCount: it.likeCount || 0 }));
+    }
 
     const total = await db.collection("reports").countDocuments(filter);
 
@@ -213,12 +221,10 @@ app.get("/api/reports", async (req, res) => {
   }
 });
 
-//DELETE /api/reports/:id  → admin only
 app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
   const { id } = req.params;
 
   try {
-    //Support both ObjectId-based docs and any legacy string _id docs
     const or = [{ _id: id }];
     if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
 
@@ -232,6 +238,41 @@ app.delete("/api/reports/:id", requireAdmin, async (req, res) => {
   } catch (e) {
     console.error("DELETE /api/reports/:id error:", e);
     return res.status(500).json({ ok: false, error: "Server error" });
+  }
+});
+
+
+app.post("/api/reports/:id/like", async (req, res) => {
+  try {
+    const steamId = req.user?.steamId;
+    if (!steamId) return res.status(401).json({ ok: false, error: "Unauthorized" });
+
+  const { id } = req.params;
+  const or = [{ _id: id }];
+  if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
+
+    const report = await db.collection("reports").findOne({ $or: or });
+    if (!report) {
+      return res.status(404).json({ ok: false, error: "Report not found" });
+    }
+
+    const reportId = report._id.toString();
+
+    const existing = await db.collection("likes").findOne({ steamId, reportId });
+    if (existing) {
+      await db.collection("likes").deleteOne({ _id: existing._id });
+      await db.collection("reports").updateOne({ _id: report._id }, { $inc: { likeCount: -1 } });
+      const updated = await db.collection("reports").findOne({ _id: report._id });
+      return res.json({ ok: true, liked: false, count: updated.likeCount || 0 });
+    }
+
+    await db.collection("likes").insertOne({ steamId, reportId, createdAt: new Date() });
+    await db.collection("reports").updateOne({ _id: report._id }, { $inc: { likeCount: 1 } });
+    const updated = await db.collection("reports").findOne({ _id: report._id });
+    return res.json({ ok: true, liked: true, count: updated.likeCount || 0 });
+  } catch (e) {
+    console.error("POST /api/reports/:id/like error:", e);
+    res.status(500).json({ ok: false, error: "Failed to toggle like" });
   }
 });
 

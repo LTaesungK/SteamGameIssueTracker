@@ -10,17 +10,30 @@
         <span class="material-icons">home</span>
         <span class="label" aria-hidden="true">Reports</span>
       </router-link>
-      <router-link class="icon-button" to="/infographics" title="Infographics" @click="onLinkClick">
-        <span class="material-icons">insert_chart</span>
-        <span class="label" aria-hidden="true">Infographics</span>
-      </router-link>
+
       <router-link class="icon-button" to="/submitreport" title="Create Report" @click="onLinkClick">
         <span class="material-icons">add_task</span>
         <span class="label" aria-hidden="true">Create Report</span>
       </router-link>
+
       <router-link class="icon-button" to="/about" title="About" @click="onLinkClick">
         <span class="material-icons">contact_page</span>
         <span class="label" aria-hidden="true">About</span>
+      </router-link>
+
+      <button v-if="user?.isAdmin" :class="['icon-button','admin-toggle-btn', viewAsUser ? 'user-view' : 'admin-view']" @click="toggleView" :title="viewAsUser ? 'Viewing as user' : 'Viewing as admin'">
+        <span class="material-icons">{{ viewAsUser ? 'toggle_off' : 'toggle_on' }}</span>
+        <span class="label" aria-hidden="true">{{ viewAsUser ? 'User View' : 'Admin View' }}</span>
+      </button>
+
+      <router-link v-if="canSeeAdmin" class="icon-button admin-settings-btn" to="/admin-settings" title="Admin Settings" @click="onLinkClick">
+        <span class="material-icons">settings</span>
+        <span class="label" aria-hidden="true">Admin Settings</span>
+      </router-link>
+
+      <router-link v-if="canSeeAdmin" class="icon-button infographics-btn" to="/infographics" title="Infographics" @click="onLinkClick">
+        <span class="material-icons">insert_chart</span>
+        <span class="label" aria-hidden="true">Infographics</span>
       </router-link>
       </nav>
     </aside>
@@ -28,8 +41,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useAuth } from '../stores/auth.js'
+
 const isOpen = ref(false)
+const { user, viewAsUser, toggleViewAsUser } = useAuth()
+
+const canSeeAdmin = computed(() => !!user.value?.isAdmin && !viewAsUser.value)
 
 function toggleFromParent() {
   isOpen.value = !isOpen.value
@@ -46,6 +64,8 @@ function onLinkClick() {
 }
 
 defineExpose({ toggleFromParent })
+
+const toggleView = () => toggleViewAsUser()
 </script>
 
 <style lang="scss" scoped>
@@ -70,6 +90,8 @@ defineExpose({ toggleFromParent })
   width: 100%;
   align-items: center;
 }
+
+/* footer removed */
 
 .icon-button {
   display: inline-flex;
@@ -117,6 +139,24 @@ defineExpose({ toggleFromParent })
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
+
+.admin-toggle-btn { background: transparent; border: none; color: inherit }
+
+.admin-view .material-icons { color: #991b1b }
+.admin-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-view:hover .material-icons { color: #991b1b }
+
+.user-view .material-icons { color: #16a34a }
+.user-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.user-view:hover .material-icons { color: #16a34a }
+
+.infographics-btn .material-icons { color: #991b1b }
+.infographics-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.infographics-btn:hover .material-icons { color: #991b1b }
+
+.admin-settings-btn .material-icons { color: #991b1b }
+.admin-settings-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-settings-btn:hover .material-icons { color: #991b1b }
 
 @media (max-width: 480px) {
   .icon-sidebar { width: 56px }
