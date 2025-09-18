@@ -27,10 +27,10 @@ export const createPieChart = (dataset) => {
         },
         useBlurOnHover: true,
         userOptions: {
-            show: false,
+            show: true,
             showOnChartHover: true,
             keepStateOnChartLeave: true,
-            position: 'right',
+            position: 'left',
             buttons: {
                 tooltip: true,
                 pdf: true,
@@ -84,16 +84,16 @@ export const createPieChart = (dataset) => {
             responsiveBreakpoint: 400,
             useDialog: false,
             th: {
-                backgroundColor: '#FFFFFFff',
-                color: '#1A1A1Aff',
+                backgroundColor: '#242424',
+                color: '#e0e0e0ff',
                 outline: 'none'
             },
             td: {
-                backgroundColor: '#FFFFFFff',
-                color: '#1A1A1Aff',
+                backgroundColor: '#242424',
+                color: '#e0e0e0ff',
                 outline: 'none',
                 roundingValue: 0,
-                roundingPercentage: 0
+                roundingPercentage: 2
             },
             columnNames: {
                 series: 'Series',
@@ -161,7 +161,7 @@ export const createPieChart = (dataset) => {
                                     suffix: '',
                                     prefix: '',
                                     offsetY: 0,
-                                    rounding: 1,
+                                    rounding: 2,
                                     formatter: null
                                 }
                             },
@@ -179,7 +179,7 @@ export const createPieChart = (dataset) => {
                                     suffix: '',
                                     prefix: '',
                                     offsetY: 0,
-                                    rounding: 1,
+                                    rounding: 2,
                                     formatter: null
                                 }
                             }

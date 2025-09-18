@@ -23,13 +23,13 @@ export const createStackChart = (dataset) => {
         total: 'Total',
       },
       th: {
-        backgroundColor: '#FFFFFFff',
-        color: '#1A1A1Aff',
+        backgroundColor: '#242424',
+        color: '#e0e0e0ff',
         outline: 'none',
       },
       td: {
-        backgroundColor: '#FFFFFFff',
-        color: '#1A1A1Aff',
+        backgroundColor: '#242424',
+        color: '#e0e0e0ff',
         outline: 'none',
         roundingValue: 0,
       },
@@ -106,9 +106,9 @@ export const createStackChart = (dataset) => {
           paddingRight: 0,
           subtitle: {
             color: '#A1A1A1ff',
-            text: 'Subtitle',
+            text: '', 
             fontSize: 16,
-            bold: false,
+            bold: true,
           },
         },
         legend: {
@@ -153,7 +153,7 @@ export const createStackChart = (dataset) => {
           showTimeLabel: true,
         },
         highlighter: {
-          color: '#1A1A1Aff',
+          color: 'white',
           opacity: 5,
         },
         bars: {
@@ -180,9 +180,9 @@ export const createStackChart = (dataset) => {
             hideEmptyPercentages: false,
             hideUnderPercentage: null,
             adaptColorToBackground: true,
-            color: '#1A1A1Aff',
-            fontSize: 14,
-            bold: false,
+            color: '#e0e0e0ff',
+            fontSize: 10,
+            bold: true,
             rounding: 0,
             prefix: '',
             suffix: '',

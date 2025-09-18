@@ -71,8 +71,20 @@ const generateDatasetPie = () => {
     PERFORMANCE: '#57f287', // Dark green
     OTHER: '#4b5563', // Gray
   }
-  return Object.entries(bugTypeCounts.value).map(([name, count]) => {
-    let color = colours[name] || '#eb459e33'
+
+  const filteredReports = reports.value.filter((report) => {
+    const year = new Date(report.date).getFullYear()
+    return selectedYear.value === 'All Time' || year === selectedYear.value
+  })
+
+  const counts = {}
+  filteredReports.forEach((report) => {
+    const bugType = report.bugType || 'UNKNOWN'
+    counts[bugType] = (counts[bugType] || 0) + 1
+  })
+
+  return Object.entries(counts).map(([name, count]) => {
+    const color = colours[name] || '#eb459e33'
     return {
       name,
       values: [count],
@@ -81,38 +93,44 @@ const generateDatasetPie = () => {
   })
 }
 
-const datasetStack = [
-{
-  name: 'Audio',
-  series: [10, 25, 15, 40, 20, 35, 50, 30, 45, 60, 25, 70],
-  color: '#5865f2', // Dark blue
-},
-{
-  name: 'Crash',
-  series: [5, 30, 10, 50, 15, 40, 20, 60, 25, 45, 30, 70],
-  color: '#ed4245', // Dark blood red
-},
-{
-  name: 'Gameplay',
-  series: [12, 35, 18, 25, 24, 50, 30, 40, 36, 60, 42, 70],
-  color: '#00adef', // Light grey blue
-},
-{
-  name: 'Graphical',
-  series: [8, 50, 16, 30, 24, 40, 32, 60, 40, 25, 48, 70],
-  color: '#fee75c', // Yellow/gold
-},
-{
-  name: 'Performance',
-  series: [20, 45, 25, 35, 30, 60, 35, 50, 40, 25, 45, 70],
-  color: '#57f287', // Dark green
-},
-{
-  name: 'Other',
-  series: [7, 40, 14, 20, 21, 50, 28, 30, 35, 60, 42, 70],
-  color: '#4b5563', // Gray
-},
-]
+const datasetStack = computed(() => generateDatasetStack())
+
+const generateDatasetStack = () => {
+  const colors = {
+    AUDIO: '#5865f2', // Dark blue
+    CRASH: '#ed4245', // Dark blood red
+    GAMEPLAY: '#00adef', // Light grey blue
+    GRAPHICAL: '#fee75c', // Yellow/gold
+    PERFORMANCE: '#57f287', // Dark green
+    OTHER: '#4b5563', // Gray
+  }
+
+  const countsByBugType = {}
+
+  reports.value.forEach((report) => {
+    const bugType = report.bugType || 'UNKNOWN'
+    const date = new Date(report.date)
+    const year = date.getFullYear()
+    const month = date.getMonth()
+
+    if (selectedYear.value === 'All Time' || year === selectedYear.value) {
+      if (!countsByBugType[bugType]) {
+        countsByBugType[bugType] = new Array(12).fill(0)
+      }
+      countsByBugType[bugType][month]++
+    }
+  })
+
+  return Object.entries(countsByBugType).map(([name, series]) => {
+    const color = colors[name] || '#eb459e33'
+    return {
+      name,
+      series,
+      color,
+    }
+  })
+}
+
 const selectedChart = ref('pie')
 const selectedYear = ref(new Date().getFullYear())
 const availableYears = ref([])
@@ -124,25 +142,24 @@ const chartTitle = computed(() => {
   return selectedChart.value === 'pie' ? 'Report Type Distribution' : 'Total Reports Over Time'
 })
 
-const bugTypeCounts = computed(() => {
-  const counts = {}
-  reports.value.forEach(report => {
-    const bugType = report.bugType || 'Unknown'
-    counts[bugType] = (counts[bugType] || 0) + 1
-  })
-  console.log('Bug Type Counts:', counts)
-  return counts
-})
-
-const isDatasetReady = computed(() => {
-  return Object.keys(bugTypeCounts.value).length > 0
-})
-
 onMounted(async () => {
   await fetchAllReports({ reports, loading, error, q, type })
-  const currentYear = new Date().getFullYear()
-  availableYears.value = Array.from({ length: 10 }, (_, i) => currentYear - i)
-})
+
+  const reportsByYear = {}
+  reports.value.forEach((report) => {
+    const year = new Date(report.date).getFullYear()
+    reportsByYear[year] = (reportsByYear[year] || 0) + 1
+  })
+  const yearsSet = new Set()
+  reports.value.forEach((report) => {
+    const year = new Date(report.date).getFullYear()
+    yearsSet.add(year)
+  })
+  
+  availableYears.value = ['All Time', ...Array.from(yearsSet).sort((a, b) => b - a)]
+  console.log('Reports Count by Year:', reportsByYear)
+  console.log('Available Years:', availableYears.value)
+  console.log('Reports:', reports.value)})
 </script>
 
 <style lang="scss" scoped>
@@ -255,12 +272,5 @@ onMounted(async () => {
   font-size: 1.5rem;
   margin: 0;
   text-transform: capitalize;
-}
-
-.chart-content {
-  padding: 1rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 </style>
