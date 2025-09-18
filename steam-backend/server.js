@@ -157,7 +157,12 @@ app.post("/api/report", async (req, res) => {
       id: data.id || "",
       displayName: data.displayName || "",
     },
-    date: data.date || new Date().toISOString().slice(0, 10),
+    date: data.date || new Date().toISOString(),
+    admin: {
+      viewed: false,
+      fixed: false,
+    },
+    likeCount: 0
   };
 
   console.log("Incoming report:", doc);

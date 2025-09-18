@@ -103,7 +103,7 @@ async function handleSubmit(data) {
       ...data,
       id: user.value?.steamId || '',
       displayName: profile.displayName || '',
-      date: new Date().toISOString().slice(0, 10)
+      date: new Date().toISOString()
     }
     const response = await fetch(API, {
       method: 'POST',
