@@ -176,7 +176,7 @@ app.post("/api/report", async (req, res) => {
 //GET /api/reports  → list reports (with optional q/type/page/limit)
 app.get("/api/reports", async (req, res) => {
   try {
-    const { q, type, page = 1, limit = 50 } = req.query;
+    const { q, type, page, limit} = req.query;
 
     const filter = {};
     if (q) {
@@ -187,21 +187,29 @@ app.get("/api/reports", async (req, res) => {
     }
     if (type) filter.bugType = String(type).toUpperCase();
 
-    const pageNum = Math.max(parseInt(page, 10) || 1, 1);
-    const pageSize = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
-
     const cursor = db.collection("reports")
       .find(filter)
       .sort({ date: -1, _id: -1 })
-      .skip((pageNum - 1) * pageSize)
-      .limit(pageSize);
+  
+    let items
+    let total = await db.collection("reports").countDocuments(filter);
 
-    const docs = await cursor.toArray();
-    const items = docs.map(d => ({ ...d, _id: d._id.toString() }));
+    if (page && limit) {
+      const pageNum = Math.max(parseInt(page, 10) || 1, 1)
+      const pageSize = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100)
+      
+      cursor.skip((pageNum - 1) * pageSize).limit(pageSize)
 
-    const total = await db.collection("reports").countDocuments(filter);
+      items = await cursor.toArray();
+      items = items.map(d => ({ ...d, _id: d._id.toString() }));
 
-    res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
+      return res.json({ ok: true, page: pageNum, limit: pageSize, total, items })
+    }
+
+    items = await cursor.toArray();
+    items = items.map(d => ({ ...d, _id: d._id.toString() }))
+
+    res.json({ ok: true, total, items })
   } catch (e) {
     console.error("GET /api/reports error:", e);
     res.status(500).json({ ok: false, error: "Failed to load reports" });

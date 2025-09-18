@@ -1,33 +1,276 @@
 <template>
     <main class="infographics-page">
-        <h1>Charts</h1>
-        <p>Chart stuff will be put in this menu</p>
-    </main>
+      <div class="menu-wrapper">
+        <div class="menu-options">
+          <div class="menu-item">
+            <label for="chart-select">Choose Chart Type:</label>
+            <select id="chart-select" v-model="selectedChart">
+              <option value="pie">Report Type Distribution</option>
+              <option value="stack">Total Reports Over Time</option>
+            </select>
+        </div>
+        <div class="menu-item">
+          <label for="year-select">Filter by Year:</label>
+          <select id="year-select" v-model="selectedYear">
+            <option v-for="year in availableYears" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <div class="chart-header">
+        <h1>{{ chartTitle }}</h1>
+      </div>
+
+      <div v-if="selectedChart === 'pie'">
+        <div v-if="loading">
+          <p>Preparing report... </p>
+        </div>
+        <div v-else>
+          <VueUiDonut :config="configPie" :dataset="datasetPie" />
+        </div>
+      </div>
+
+      <div v-else-if="selectedChart === 'stack'">
+        <div v-if="loading">
+          <p>Preparing report... </p>
+        </div>
+        <div v-else>
+          <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+        </div>
+      </div>
+    </div>
+  </main>
 </template>
   
 <script setup>
+import { ref, onMounted, computed} from 'vue'
+import { fetchAllReports } from '../utility/fetchAllReports.js'
+import { createPieChart } from '../utility/createPieChart.js'
+import { createStackChart } from '../utility/createStackChart.js'
+import { VueUiDonut, VueUiStackbar } from 'vue-data-ui'
+import 'vue-data-ui/style.css'
 
-</script>
+const reports = ref([])
+const loading = ref(false)
+const error = ref('')
+const q = ref('')
+const type = ref('')
+
+const datasetPie = computed(() => generateDatasetPie())
+
+const generateDatasetPie = () => {
+  const colours = {
+    AUDIO: '#5865f2', // Dark blue
+    CRASH: '#ed4245', // Dark blood red
+    GAMEPLAY: '#00adef', // Light grey blue
+    GRAPHICAL: '#fee75c', // Yellow/gold
+    PERFORMANCE: '#57f287', // Dark green
+    OTHER: '#4b5563', // Gray
+  }
+
+  const filteredReports = reports.value.filter((report) => {
+    const year = new Date(report.date).getFullYear()
+    return selectedYear.value === 'All Time' || year === selectedYear.value
+  })
+
+  const counts = {}
+  filteredReports.forEach((report) => {
+    const bugType = report.bugType || 'UNKNOWN'
+    counts[bugType] = (counts[bugType] || 0) + 1
+  })
+
+  return Object.entries(counts).map(([name, count]) => {
+    const color = colours[name] || '#eb459e33'
+    return {
+      name,
+      values: [count],
+      color,
+    }
+  })
+}
+
+const datasetStack = computed(() => generateDatasetStack())
+
+const generateDatasetStack = () => {
+  const colors = {
+    AUDIO: '#5865f2', // Dark blue
+    CRASH: '#ed4245', // Dark blood red
+    GAMEPLAY: '#00adef', // Light grey blue
+    GRAPHICAL: '#fee75c', // Yellow/gold
+    PERFORMANCE: '#57f287', // Dark green
+    OTHER: '#4b5563', // Gray
+  }
+
+  const countsByBugType = {}
+
+  reports.value.forEach((report) => {
+    const bugType = report.bugType || 'UNKNOWN'
+    const date = new Date(report.date)
+    const year = date.getFullYear()
+    const month = date.getMonth()
+
+    if (selectedYear.value === 'All Time' || year === selectedYear.value) {
+      if (!countsByBugType[bugType]) {
+        countsByBugType[bugType] = new Array(12).fill(0)
+      }
+      countsByBugType[bugType][month]++
+    }
+  })
+
+  return Object.entries(countsByBugType).map(([name, series]) => {
+    const color = colors[name] || '#eb459e33'
+    return {
+      name,
+      series,
+      color,
+    }
+  })
+}
+
+const selectedChart = ref('pie')
+const selectedYear = ref(new Date().getFullYear())
+const availableYears = ref([])
+
+const { config: configPie } = createPieChart(datasetPie)
+const { config: configStack } = createStackChart(datasetStack)
+
+const chartTitle = computed(() => {
+  return selectedChart.value === 'pie' ? 'Report Type Distribution' : 'Total Reports Over Time'
+})
+
+onMounted(async () => {
+  await fetchAllReports({ reports, loading, error, q, type })
+
+  const reportsByYear = {}
+  reports.value.forEach((report) => {
+    const year = new Date(report.date).getFullYear()
+    reportsByYear[year] = (reportsByYear[year] || 0) + 1
+  })
+  const yearsSet = new Set()
+  reports.value.forEach((report) => {
+    const year = new Date(report.date).getFullYear()
+    yearsSet.add(year)
+  })
   
+  availableYears.value = ['All Time', ...Array.from(yearsSet).sort((a, b) => b - a)]
+  console.log('Reports Count by Year:', reportsByYear)
+  console.log('Available Years:', availableYears.value)
+  console.log('Reports:', reports.value)})
+</script>
+
 <style lang="scss" scoped>
 .infographics-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100%;
-    padding: 2rem;
-    background-color: #242424;
-    color: #e0e0e0;
-  
-    h1 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 2rem;
+  background-color: #242424;
+  color: #e0e0e0;
 
-    p {
-        font-size: 1.2rem;
-        color: #ccc;
-    }
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 1.2rem;
+    color: #ccc;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
+}
+
+.menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 800px;
+}
+
+.menu-header {
+  background: #1f1f1f;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.menu-title {
+  font-size: 1rem;
+  color: #e0e0e0;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.menu-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-item label {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #e0e0e0;
+}
+
+.menu-item select {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: #242424;
+  color: #e0e0e0;
+  outline: none;
+  cursor: pointer;
+}
+
+.menu-item select:hover {
+  border-color: #646cff;
+}
+
+.chart-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2b2b2b;
+}
+
+.chart-header {
+  background: #1f1f1f;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #3a3a3a;
+  font-weight: 600;
+  color: #d7d7d7;
+  text-align: center;
+}
+
+.chart-header h1 {
+  font-size: 1.5rem;
+  margin: 0;
+  text-transform: capitalize;
 }
 </style>
-  
