@@ -1,138 +1,266 @@
 <template>
     <main class="infographics-page">
-        <!--<h1>Charts</h1>
-        <p v-if="loading">Loading reports...</p>
-        <p v-else-if="error">{{ error }}</p>
+      <div class="menu-wrapper">
+        <div class="menu-options">
+          <div class="menu-item">
+            <label for="chart-select">Choose Chart Type:</label>
+            <select id="chart-select" v-model="selectedChart">
+              <option value="pie">Report Type Distribution</option>
+              <option value="stack">Total Reports Over Time</option>
+            </select>
+        </div>
+        <div class="menu-item">
+          <label for="year-select">Filter by Year:</label>
+          <select id="year-select" v-model="selectedYear">
+            <option v-for="year in availableYears" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <div class="chart-header">
+        <h1>{{ chartTitle }}</h1>
+      </div>
+
+      <div v-if="selectedChart === 'pie'">
+        <div v-if="loading">
+          <p>Preparing report... </p>
+        </div>
         <div v-else>
-            <p>Total Reports: {{ reports.length }}</p>
-            <p>Bug Type Counts:</p>
-            <ul>
-                <li v-for="(count, bugType) in bugTypeCounts" :key="bugType">
-                {{ bugType }}: {{ count }}
-                </li>
-            </ul>
-        </div> -->
-        <h1>Pie Chart</h1>
-        <div class="chart-container">
-            <VueUiDonut :config="configPie" :dataset="datasetPie" />
+          <VueUiDonut :config="configPie" :dataset="datasetPie" />
         </div>
-        <h1>Stackbar Chart</h1>
-        <div class="chart-container">
-            <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+      </div>
+
+      <div v-else-if="selectedChart === 'stack'">
+        <div v-if="loading">
+          <p>Preparing report... </p>
         </div>
-    </main>
-  </template>
+        <div v-else>
+          <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+        </div>
+      </div>
+    </div>
+  </main>
+</template>
   
-  <script setup>
-  import { ref, onMounted, computed} from 'vue'
-  import { fetchAllReports } from '../utility/fetchAllReports.js'
-  import { createPieChart } from '../utility/createPieChart.js'
-  import { createStackChart } from '../utility/createStackChart.js'
-  import { VueUiDonut } from 'vue-data-ui'
-  import { VueUiStackbar } from "vue-data-ui";
-  import 'vue-data-ui/style.css'
+<script setup>
+import { ref, onMounted, computed} from 'vue'
+import { fetchAllReports } from '../utility/fetchAllReports.js'
+import { createPieChart } from '../utility/createPieChart.js'
+import { createStackChart } from '../utility/createStackChart.js'
+import { VueUiDonut, VueUiStackbar } from 'vue-data-ui'
+import 'vue-data-ui/style.css'
 
-  const reports = ref([])
-  const loading = ref(false)
-  const error = ref('')
-  const q = ref('')
-  const type = ref('')
+const reports = ref([])
+const loading = ref(false)
+const error = ref('')
+const q = ref('')
+const type = ref('')
 
-  const datasetPie = [
-  { name: 'Audio', values: [182], color: '#5865f2' },
-  { name: 'Crash', values: [170], color: '#ed4245' },
-  { name: 'Gameplay', values: [191], color: '#00adef' },
-  { name: 'Graphical', values: [190], color: '#fee75c' },
-  { name: 'Performance', values: [188], color: '#57f287' },
-  { name: 'Other', values: [195], color: '#4b5563' }
-]
+const datasetPie = computed(() => generateDatasetPie())
+
+const generateDatasetPie = () => {
+  const colours = {
+    AUDIO: '#5865f2', // Dark blue
+    CRASH: '#ed4245', // Dark blood red
+    GAMEPLAY: '#00adef', // Light grey blue
+    GRAPHICAL: '#fee75c', // Yellow/gold
+    PERFORMANCE: '#57f287', // Dark green
+    OTHER: '#4b5563', // Gray
+  }
+  return Object.entries(bugTypeCounts.value).map(([name, count]) => {
+    let color = colours[name] || '#eb459e33'
+    return {
+      name,
+      values: [count],
+      color,
+    }
+  })
+}
 
 const datasetStack = [
-  {
-    name: 'Audio',
-    series: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65],
-    color: '#5865f2', // Dark blue
-  },
-  {
-    name: 'Crash',
-    series: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
-    color: '#ed4245', // Dark blood red
-  },
-  {
-    name: 'Gameplay',
-    series: [12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78],
-    color: '#00adef', // Light grey blue
-  },
-  {
-    name: 'Graphical',
-    series: [8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96],
-    color: '#fee75c', // Yellow/gold
-  },
-  {
-    name: 'Performance',
-    series: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75],
-    color: '#57f287', // Dark green
-  },
-  {
-    name: 'Other',
-    series: [7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84],
-    color: '#4b5563', // Gray
-  },
+{
+  name: 'Audio',
+  series: [10, 25, 15, 40, 20, 35, 50, 30, 45, 60, 25, 70],
+  color: '#5865f2', // Dark blue
+},
+{
+  name: 'Crash',
+  series: [5, 30, 10, 50, 15, 40, 20, 60, 25, 45, 30, 70],
+  color: '#ed4245', // Dark blood red
+},
+{
+  name: 'Gameplay',
+  series: [12, 35, 18, 25, 24, 50, 30, 40, 36, 60, 42, 70],
+  color: '#00adef', // Light grey blue
+},
+{
+  name: 'Graphical',
+  series: [8, 50, 16, 30, 24, 40, 32, 60, 40, 25, 48, 70],
+  color: '#fee75c', // Yellow/gold
+},
+{
+  name: 'Performance',
+  series: [20, 45, 25, 35, 30, 60, 35, 50, 40, 25, 45, 70],
+  color: '#57f287', // Dark green
+},
+{
+  name: 'Other',
+  series: [7, 40, 14, 20, 21, 50, 28, 30, 35, 60, 42, 70],
+  color: '#4b5563', // Gray
+},
 ]
-    const { config: configPie } = createPieChart(datasetPie);
-    const { config: configStack } = createPieChart(datasetStack);
+const selectedChart = ref('pie')
+const selectedYear = ref(new Date().getFullYear())
+const availableYears = ref([])
 
-  const bugTypeCounts = computed(() => {
-    const counts = {}
-    reports.value.forEach(report => {
-      const bugType = report.bugType || 'Unknown'
-      counts[bugType] = (counts[bugType] || 0) + 1
-    })
-    console.log('Bug Type Counts:', counts)
-    return counts
+const { config: configPie } = createPieChart(datasetPie)
+const { config: configStack } = createStackChart(datasetStack)
+
+const chartTitle = computed(() => {
+  return selectedChart.value === 'pie' ? 'Report Type Distribution' : 'Total Reports Over Time'
+})
+
+const bugTypeCounts = computed(() => {
+  const counts = {}
+  reports.value.forEach(report => {
+    const bugType = report.bugType || 'Unknown'
+    counts[bugType] = (counts[bugType] || 0) + 1
   })
-  
-  onMounted(async () => {
-    await fetchAllReports({ reports, loading, error, q, type })
-  });
-  </script>
-  
-  <style lang="scss" scoped>
-  .infographics-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100%;
-    padding: 2rem;
-    background-color: #242424;
-    color: #e0e0e0;
-  
-    h1 {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-    }
-  
-    p {
-      font-size: 1.2rem;
-      color: #ccc;
-    }
-  
-    ul {
-      list-style: none;
-      padding: 0;
-    }
-  
-    li {
-      margin-bottom: 0.5rem;
-      color: #fff;
-    }
+  console.log('Bug Type Counts:', counts)
+  return counts
+})
+
+const isDatasetReady = computed(() => {
+  return Object.keys(bugTypeCounts.value).length > 0
+})
+
+onMounted(async () => {
+  await fetchAllReports({ reports, loading, error, q, type })
+  const currentYear = new Date().getFullYear()
+  availableYears.value = Array.from({ length: 10 }, (_, i) => currentYear - i)
+})
+</script>
+
+<style lang="scss" scoped>
+.infographics-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 2rem;
+  background-color: #242424;
+  color: #e0e0e0;
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
   }
 
-  .chart-container {
-  width: 100%;
-  max-width: 900px;
-  height: auto;
-  margin: 0 auto;
-  padding: 1rem;
+  p {
+    font-size: 1.2rem;
+    color: #ccc;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
 }
-  </style>
+
+.menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 800px;
+}
+
+.menu-header {
+  background: #1f1f1f;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.menu-title {
+  font-size: 1rem;
+  color: #e0e0e0;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.menu-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-item label {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #e0e0e0;
+}
+
+.menu-item select {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  background: #242424;
+  color: #e0e0e0;
+  outline: none;
+  cursor: pointer;
+}
+
+.menu-item select:hover {
+  border-color: #646cff;
+}
+
+.chart-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2b2b2b;
+}
+
+.chart-header {
+  background: #1f1f1f;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #3a3a3a;
+  font-weight: 600;
+  color: #d7d7d7;
+  text-align: center;
+}
+
+.chart-header h1 {
+  font-size: 1.5rem;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.chart-content {
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</style>

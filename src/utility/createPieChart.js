@@ -28,7 +28,7 @@ export const createPieChart = (dataset) => {
         useBlurOnHover: true,
         userOptions: {
             show: false,
-            showOnChartHover: false,
+            showOnChartHover: true,
             keepStateOnChartLeave: true,
             position: 'right',
             buttons: {
@@ -127,7 +127,7 @@ export const createPieChart = (dataset) => {
                             suffix: ''
                         },
                         value: {
-                            rounding: 0,
+                            rounding: 1,
                             show: true,
                             formatter: null
                         },
@@ -136,7 +136,7 @@ export const createPieChart = (dataset) => {
                             bold: true,
                             fontSize: 18,
                             minFontSize: 6,
-                            rounding: 0,
+                            rounding: 2,
                             formatter: null
                         },
                         name: {
@@ -161,7 +161,7 @@ export const createPieChart = (dataset) => {
                                     suffix: '',
                                     prefix: '',
                                     offsetY: 0,
-                                    rounding: 0,
+                                    rounding: 1,
                                     formatter: null
                                 }
                             },
@@ -179,7 +179,7 @@ export const createPieChart = (dataset) => {
                                     suffix: '',
                                     prefix: '',
                                     offsetY: 0,
-                                    rounding: 0,
+                                    rounding: 1,
                                     formatter: null
                                 }
                             }
@@ -205,10 +205,10 @@ export const createPieChart = (dataset) => {
                     offsetX: 0
                 },
                 legend: {
-                    show: false,
+                    show: true,
                     bold: false,
-                    backgroundColor: '#FFFFFFff',
-                    color: '#1A1A1Aff',
+                    backgroundColor: '#242424ff',
+                    color: '#e0e0e0ff',
                     fontSize: 16,
                     roundingValue: 0,
                     roundingPercentage: 0,

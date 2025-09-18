@@ -36,9 +36,9 @@ export const createStackChart = (dataset) => {
     },
     userOptions: {
       show: true,
-      showOnChartHover: false,
+      showOnChartHover: true,
       keepStateOnChartLeave: true,
-      position: 'right',
+      position: 'left',
       buttons: {
         tooltip: true,
         pdf: true,
@@ -86,8 +86,8 @@ export const createStackChart = (dataset) => {
     style: {
       fontFamily: 'inherit',
       chart: {
-        backgroundColor: '#FFFFFFff',
-        color: '#2D353Cff',
+        backgroundColor: '#242424ff',
+        color: '#e0e0e0ff',
         height: 500,
         width: 800,
         padding: {
@@ -97,7 +97,7 @@ export const createStackChart = (dataset) => {
           left: 48,
         },
         title: {
-          text: 'Title',
+          text: '',
           color: '#1A1A1Aff',
           fontSize: 20,
           bold: true,
@@ -114,8 +114,8 @@ export const createStackChart = (dataset) => {
         legend: {
           show: true,
           bold: false,
-          backgroundColor: '#FFFFFFff',
-          color: '#1A1A1Aff',
+          backgroundColor: '#242424ff',
+          color: '#e0e0e0ff',
           fontSize: 14,
           position: 'bottom',
         },
@@ -132,14 +132,14 @@ export const createStackChart = (dataset) => {
         },
         tooltip: {
           show: true,
-          color: '#1A1A1Aff',
+          color: '#e0e0e0ff',
           backgroundColor: '#FFFFFFff',
           fontSize: 14,
           customFormat: null,
           borderRadius: 4,
           borderColor: '#e1e5e8',
           borderWidth: 1,
-          backgroundOpacity: 30,
+          backgroundOpacity: 1,
           position: 'center',
           offsetY: 24,
           smooth: true,
@@ -171,7 +171,7 @@ export const createStackChart = (dataset) => {
             offsetY: 0,
             fontSize: 16,
             bold: false,
-            color: '#1A1A1Aff',
+            color: '#e0e0e0ff',
           },
           dataLabels: {
             show: true,
@@ -204,8 +204,8 @@ export const createStackChart = (dataset) => {
             linesStrokeDasharray: 0,
             axisThickness: 2,
             axisName: {
-              show: true,
-              text: 'X axis',
+              show: false,
+              text: '',
               fontSize: 14,
               color: '#1A1A1Aff',
               bold: false,
@@ -228,7 +228,7 @@ export const createStackChart = (dataset) => {
                 'DEC',
               ],
               datetimeFormatter: {
-                enable: true,
+                enable: false,
                 locale: 'en',
                 useUTC: false,
                 januaryAsYear: false,
@@ -248,8 +248,8 @@ export const createStackChart = (dataset) => {
                 angle: -30,
               },
               fontSize: 14,
-              color: '#1A1A1Aff',
-              bold: false,
+              color: '#e0e0e0ff',
+              bold: true,
             },
           },
           y: {
@@ -261,17 +261,17 @@ export const createStackChart = (dataset) => {
             axisColor: '#E1E5E8',
             axisThickness: 2,
             axisName: {
-              show: true,
+              show: false,
               text: 'Y axis',
               fontSize: 14,
-              color: '#1A1A1Aff',
+              color: '#e0e0e0ff',
               bold: false,
               offsetX: 0,
             },
             axisLabels: {
               formatter: null,
               show: true,
-              color: '#1A1A1Aff',
+              color: '#e0e0e0ff',
               fontSize: 14,
               bold: false,
               rounding: 0,
