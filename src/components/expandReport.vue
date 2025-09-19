@@ -22,7 +22,7 @@
 
         
         <div class="cd-actions">
-          <div class="admin-controls" v-if="isAdmin">
+          <div class="admin-controls" v-if="isAdmin && !viewAsUser">
             <label class="radio-chip">
               <input
                 type="radio"
@@ -80,7 +80,8 @@ const props = defineProps({
   liked: { type: Boolean, default: false },
   likeCount: { type: Number, default: 0 },
   canLike: { type: Boolean, default: false },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  viewAsUser: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close', 'toggle-like', 'admin-updated'])
 

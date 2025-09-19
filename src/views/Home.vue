@@ -101,9 +101,11 @@
     :likeCount="selectedReport?.likeCount"
     :canLike="!!user"
     :isAdmin="!!user?.isAdmin"
+    :viewAsUser="!!viewAsUser" 
     @close="showDetails = false; selectedReport = null"
     @toggle-like="(r) => toggleLike(r)"
     @admin-updated="onAdminUpdated"
+    
   />
 
   <ConfirmDelete
