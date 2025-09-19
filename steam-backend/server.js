@@ -180,7 +180,7 @@ app.post("/api/report", async (req, res) => {
 
  app.get("/api/reports", async (req, res) => {
   try {
-    const { q, type, page = 1, limit = 50 } = req.query;
+    const { q, type, page, limit} = req.query;
 
     const filter = {};
     if (q) {
@@ -191,14 +191,18 @@ app.post("/api/report", async (req, res) => {
     }
     if (type) filter.bugType = String(type).toUpperCase();
 
-    const pageNum = Math.max(parseInt(page, 10) || 1, 1);
-    const pageSize = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100);
-
     const cursor = db.collection("reports")
       .find(filter)
       .sort({ date: -1, _id: -1 })
-      .skip((pageNum - 1) * pageSize)
-      .limit(pageSize);
+  
+    let items
+    let total = await db.collection("reports").countDocuments(filter);
+
+    if (page && limit) {
+      const pageNum = Math.max(parseInt(page, 10) || 1, 1)
+      const pageSize = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100)
+      
+      cursor.skip((pageNum - 1) * pageSize).limit(pageSize)
 
     const docs = await cursor.toArray();
     let items = docs.map(d => ({ ...d, _id: d._id.toString() }));
@@ -210,11 +214,13 @@ app.post("/api/report", async (req, res) => {
       items = items.map(it => ({ ...it, liked: likedSet.has(it._id), likeCount: it.likeCount || 0 }));
     } else {
       items = items.map(it => ({ ...it, liked: false, likeCount: it.likeCount || 0 }));
+
     }
 
-    const total = await db.collection("reports").countDocuments(filter);
+    items = await cursor.toArray();
+    items = items.map(d => ({ ...d, _id: d._id.toString() }))
 
-    res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
+    res.json({ ok: true, total, items })
   } catch (e) {
     console.error("GET /api/reports error:", e);
     res.status(500).json({ ok: false, error: "Failed to load reports" });

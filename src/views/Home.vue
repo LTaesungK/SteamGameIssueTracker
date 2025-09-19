@@ -14,7 +14,7 @@
       <button
         v-if="q"
         class="clear-btn"
-        @click="q=''; page=1; fetchReports()"
+        @click="q=''; page=1; fetchReports({reports, loading, error, totalItems, q, type, page, limit})"
         aria-label="Clear search"
         title="Clear"
       >
@@ -121,7 +121,9 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
+
 import { useAuth } from '../stores/auth.js'
+
 
 axios.defaults.withCredentials = true
 
@@ -148,7 +150,7 @@ const selectedType = ref('ALL')
 function onTypeChange() {
   type.value = selectedType.value === 'ALL' ? '' : selectedType.value
   page.value = 1
-  fetchReports()
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
 }
 
 // Modal state (details)
@@ -184,25 +186,6 @@ const fetchMe = async () => {
   }
 }
 
-// ===== List (/api/reports) =====
-const fetchReports = async () => {
-  loading.value = true
-  error.value = ''
-  try {
-    const url = `/api/reports?q=${encodeURIComponent(q.value)}&type=${encodeURIComponent(type.value)}&page=${page.value}&limit=${limit.value}`
-    const { data } = await axios.get(url, { withCredentials: true })
-
-    const items = Array.isArray(data) ? data : (data.items || [])
-    reports.value = items.map(d => ({ ...d, _id: d._id || d.id })) 
-    totalItems.value = Number(data?.total ?? items.length)  
-  } catch (e) {
-    console.error(e)
-    error.value = 'Failed to load reports'
-  } finally {
-    loading.value = false
-  }
-}
-
   const getTagColor = (bugType) => {
   switch (bugType?.toLowerCase()) {
     case 'audio':
@@ -225,12 +208,12 @@ const fetchReports = async () => {
 // Pager click handler from vue-awesome-paginate
 const pageClickHandler = (newPage) => {
   if (newPage && newPage !== page.value) page.value = newPage
-  fetchReports()
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
 }
 
 // debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(fetchReports, 300) }
+const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit}), 300) }
 
 // ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
@@ -329,7 +312,7 @@ const toggleLike = async (report) => {
 
 onMounted(async () => {
   await fetchMe()
-  await fetchReports()
+  await fetchReports({reports, loading, error, totalItems, q, type, page, limit})
 })
 </script>
 
