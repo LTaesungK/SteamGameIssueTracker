@@ -80,7 +80,7 @@ onMounted(async () => {
   background: #333;
   color: #e5e7eb;
   border-radius: 0;
-  z-index: 1000;
+  z-index: 999;
 }
 .mobile-menu { display: none; background: none; border: none; color: inherit; }
 .mobile-menu .material-icons { font-size: 1.6rem }

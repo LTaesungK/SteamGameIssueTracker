@@ -79,7 +79,7 @@ const toggleView = () => toggleViewAsUser()
   color: var(--light);
   display: flex;
   align-items: flex-start;
-  z-index: 9999;
+  z-index: 999;
   padding-top: 0.75rem;
 }
 

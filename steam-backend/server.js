@@ -205,7 +205,7 @@ app.post("/api/report", async (req, res) => {
 
     if (req.user?.steamId) {
       const ids = items.map(i => i._id);
-      const likedDocs = await db.collection("likes").find({ steamId: req.user.steamId, reportId: { $in: ids } }).toArray();
+      const likedDocs = await db.collection("report_likes").find({ steamId: req.user.steamId, reportId: { $in: ids } }).toArray();
       const likedSet = new Set(likedDocs.map(d => d.reportId));
       items = items.map(it => ({ ...it, liked: likedSet.has(it._id), likeCount: it.likeCount || 0 }));
     } else {
@@ -258,15 +258,15 @@ app.post("/api/reports/:id/like", async (req, res) => {
 
     const reportId = report._id.toString();
 
-    const existing = await db.collection("likes").findOne({ steamId, reportId });
+    const existing = await db.collection("report_likes").findOne({ steamId, reportId });
     if (existing) {
-      await db.collection("likes").deleteOne({ _id: existing._id });
+      await db.collection("report_likes").deleteOne({ _id: existing._id });
       await db.collection("reports").updateOne({ _id: report._id }, { $inc: { likeCount: -1 } });
       const updated = await db.collection("reports").findOne({ _id: report._id });
       return res.json({ ok: true, liked: false, count: updated.likeCount || 0 });
     }
 
-    await db.collection("likes").insertOne({ steamId, reportId, createdAt: new Date() });
+    await db.collection("report_likes").insertOne({ steamId, reportId, createdAt: new Date() });
     await db.collection("reports").updateOne({ _id: report._id }, { $inc: { likeCount: 1 } });
     const updated = await db.collection("reports").findOne({ _id: report._id });
     return res.json({ ok: true, liked: true, count: updated.likeCount || 0 });
