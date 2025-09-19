@@ -6,13 +6,14 @@
       type="form"
       :value="formData"
       @submit="handleSubmit"
+      @input="onInput"
       :disabled="!isLoggedIn"
     >
         <FormKit 
           type="text"
           label="Issue Title"
           name="title"
-          placeholder="Enter a brief title"
+          placeholder="Enter a brief title..."
           validation="required|matches:/^[A-Za-z0-9 ]+$/|length:10,50"
         />
 
@@ -36,7 +37,7 @@
           type="textarea"
           label="Steps to Recreate"
           name="description"
-          placeholder="List the steps to recreate the issue in detail"
+          placeholder="List the steps to recreate the issue in detail..."
           validation="required|length:1,500"
           rows="10"
         />
@@ -46,6 +47,17 @@
                 <h2>You must be logged in to submit a report.</h2>
               </div>
         </template>
+
+        <div v-if="isLoggedIn" class="form-actions">
+          <button
+            type="submit"
+            class="btn steam"
+            :disabled="!fieldsValid"
+            :aria-disabled="!fieldsValid"
+          >
+            <span class="text">Submit Report</span>
+          </button>
+        </div>
     </FormKit>
   </div>
 </template>
@@ -69,6 +81,21 @@ const formData = ref({
 const formKey = ref(0)
 const emit = defineEmits(['success', 'failure'])
 
+// Track basic validity of fields locally so the submit button can be disabled
+const fieldsValid = ref(false)
+
+function validateFields(data) {
+  if (!data) return false
+  const titleOk = typeof data.title === 'string' && data.title.trim().length >= 10 && data.title.trim().length <= 50
+  const bugOk = typeof data.bugType === 'string' && data.bugType.trim().length > 0
+  const descOk = typeof data.description === 'string' && data.description.trim().length >= 1 && data.description.trim().length <= 500
+  return titleOk && bugOk && descOk
+}
+
+function onInput(value) {
+  fieldsValid.value = validateFields(value)
+}
+
 async function handleSubmit(data) {
   try {
     const profile = user.value?.profile || {}
@@ -76,7 +103,7 @@ async function handleSubmit(data) {
       ...data,
       id: user.value?.steamId || '',
       displayName: profile.displayName || '',
-      date: new Date().toISOString().slice(0, 10)
+      date: new Date().toISOString()
     }
     const response = await fetch(API, {
       method: 'POST',
@@ -85,7 +112,7 @@ async function handleSubmit(data) {
       body: JSON.stringify(payload)
     })
     if (!response.ok) {
-      throw new Error('Failed to submit report')
+      throw new Error('Failed to submit report!')
     }
     formData.value = { title: '', bugType: '', description: '' }
     formKey.value++
@@ -106,14 +133,15 @@ async function handleSubmit(data) {
   width: 100%;
   display: block;
 }
+
 .centered-form {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 60vh;
   padding: 2rem 1rem;
   box-sizing: border-box;
   flex-direction: column;
+  width: 100%;
 }
 
 .centered-form .formkit-form {
@@ -197,8 +225,8 @@ async function handleSubmit(data) {
 .formkit-input,
 .formkit-textarea,
 .formkit-select {
-  color: white !important;
-  background-color: transparent;
+  color: rgb(255, 255, 255) !important;
+  background-color: rgb(50, 50, 50);
 }
 
 .formkit-input,
@@ -231,6 +259,36 @@ async function handleSubmit(data) {
     font-size: 0.7rem;
     margin-bottom: 1rem;
   }
+}
+
+.form-actions { width: 80%; max-width: 420px; margin-top: 0.5rem; display:flex; justify-content:center; }
+
+.formkit-form .formkit-actions,
+.formkit-form .formkit-submit {
+  display: none !important;
+}
+
+.btn { padding: .6rem 1rem; border-radius: .6rem; border: none; cursor: pointer; font-weight: 700; }
+
+.form-actions .btn { padding: 0.9rem 1.4rem; border-radius: .8rem; font-weight: 800; font-size: 1.05rem; min-width: 220px; }
+.btn .text { text-decoration: none; text-decoration-skip-ink: none; }
+.btn.steam { background: #646cff; color: #e5e7eb; box-shadow: none; }
+.btn.steam:hover,
+.btn.steam:focus,
+.btn.steam:focus-visible {
+  box-shadow: 0 18px 60px rgba(100,108,255,0.60), 0 10px 30px rgba(100,108,255,0.40), 0 4px 12px rgba(100,108,255,0.22) inset;
+}
+.btn.steam:active { box-shadow: 0 12px 40px rgba(100,108,255,0.50), 0 6px 18px rgba(100,108,255,0.34) inset; }
+.btn { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 90ms ease, box-shadow 240ms ease; }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: #4a4a4a !important;
+  color: #cfcfcf !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  opacity: 0.9;
+  transform: none !important;
 }
 
 </style>

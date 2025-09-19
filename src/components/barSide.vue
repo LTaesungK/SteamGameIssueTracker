@@ -1,168 +1,207 @@
-<!-- TODO: fix inaccurate naming conventions for stuff -->
-
 <template>
-    <aside :class="`${isOpened && 'is-opened'}`">
-    
-        <div class="menu-toggle-wrap">
-            <button class="menu-toggle">
-                <span class="material-icons" @click="ToggleMenu">
-                    keyboard_double_arrow_right
-                </span>
-            </button>
-        </div>
+  <teleport to="body">
+    <div v-if="isOpen" class="sidebar-backdrop" @click="close" />
+  </teleport>
 
-        <h3>MENU</h3> 
-        <div class="menu">
-            <router-link class="button" to ="/">
-                <span class="material-icons">home</span>
-                <span class="text">Reports</span>
-            </router-link>
+  <teleport to="body">
+    <aside :class="['icon-sidebar', { open: isOpen }]" role="navigation" aria-label="Main">
+      <nav class="menu">
+      <router-link class="icon-button" to="/" title="Reports" @click="onLinkClick">
+        <span class="material-icons">home</span>
+        <span class="label" aria-hidden="true">Reports</span>
+      </router-link>
 
-            <router-link class="button" to ="/infographics"> <!-- TODO: make if statement to confirm user is admin -->
-                <span class="material-icons">insert_chart</span>
-                <span class="text">Infographics</span>
-            </router-link>
+      <router-link class="icon-button" to="/submitreport" title="Create Report" @click="onLinkClick">
+        <span class="material-icons">add_task</span>
+        <span class="label" aria-hidden="true">Create Report</span>
+      </router-link>
 
-            <router-link class="button" to ="/submitreport">
-                <span class="material-icons">add_task</span>
-                <span class="text">Create Report</span>
-            </router-link>
+      <router-link class="icon-button" to="/about" title="About" @click="onLinkClick">
+        <span class="material-icons">contact_page</span>
+        <span class="label" aria-hidden="true">About</span>
+      </router-link>
 
-            <router-link class="button" to ="/about"> 
-                <span class="material-icons">contact_page</span>
-                <span class="text">About</span>
-            </router-link>
-        </div>
+      <button v-if="user?.isAdmin" :class="['icon-button','admin-toggle-btn', viewAsUser ? 'user-view' : 'admin-view']" @click="toggleView" :title="viewAsUser ? 'Viewing as user' : 'Viewing as admin'">
+        <span class="material-icons">{{ viewAsUser ? 'toggle_off' : 'toggle_on' }}</span>
+        <span class="label" aria-hidden="true">{{ viewAsUser ? 'User View' : 'Admin View' }}</span>
+      </button>
+
+      <router-link v-if="canSeeAdmin" class="icon-button admin-settings-btn" to="/admin-settings" title="Admin Settings" @click="onLinkClick">
+        <span class="material-icons">settings</span>
+        <span class="label" aria-hidden="true">Admin Settings</span>
+      </router-link>
+
+      <router-link v-if="canSeeAdmin" class="icon-button infographics-btn" to="/infographics" title="Infographics" @click="onLinkClick">
+        <span class="material-icons">insert_chart</span>
+        <span class="label" aria-hidden="true">Infographics</span>
+      </router-link>
+      </nav>
     </aside>
+  </teleport>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useAuth } from '../stores/auth.js'
 
-const isOpened = ref(false)
+const isOpen = ref(false)
+const { user, viewAsUser, toggleViewAsUser } = useAuth()
 
-const ToggleMenu = () => {
-    isOpened.value = !isOpened.value
+const canSeeAdmin = computed(() => !!user.value?.isAdmin && !viewAsUser.value)
+
+function toggleFromParent() {
+  isOpen.value = !isOpen.value
 }
 
+function close() {
+  isOpen.value = false
+}
+
+function onLinkClick() {
+  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    close()
+  }
+}
+
+defineExpose({ toggleFromParent })
+
+const toggleView = () => toggleViewAsUser()
 </script>
 
 <style lang="scss" scoped>
-aside {
-    display: flex;
-    flex-direction: column;
-    width: calc(2rem + 32px);
-    height: 100vh; /* fallback */
-    overflow: auto; /* allow internal scrolling if content is long */
-    padding : 1rem;
-    position: fixed; /* keep sidebar visible while page scrolls */
-    left: 0;
-    top: var(--nav-height);
-    height: calc(100vh - var(--nav-height));
-    z-index: 99;
-
-    background-color: #333;
-    color: var(--light);
-
-    transition: 0.2s ease-out;
-
-    .menu-toggle-wrap {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 1rem;
-        position: relative;
-        top: 0;
-        transition: 0.2s ease-out;
-
-        .menu-toggle{
-            transition: 0.2s ease-out;
-
-            .material-icons {
-                font-size: 2rem;
-                color: var(--light);
-            }
-
-            &:hover {
-                .material-icons {
-                    color: var(--primary);
-                    transform: translateX(0.5rem);
-                    transition: 0.2s ease-out;
-                }
-            }
-        }
-    }
-
-    h3, .button .text{
-        opacity: 0;
-        transition: 0.3s ease-out;
-    }
-    .menu {
-        margin: 0 -1rem;
-        .button {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            transition : 0.2s ease-out;
-
-            .material-icons{
-                font-size: 2rem;
-                color: var(--light);
-                transition: 0.2s ease-out;
-            }
-
-            .text{
-                color: var(--light);
-                transition : 0.2s ease-out;
-            }
-
-            &:hover, &.router-link-exact-active {
-                background-color: var(--light);
-
-                .material-icons{
-                  color: var(--primary);
-                }
-                .text {
-                    color: var(--primary);
-                }
-            }
-        }
-        &.router-link-exact-active {
-            background-color: var(--light);
-        }
-    }
-    &.is-opened {
-        width : var(--sidebar-width);
-
-        .menu-toggle-wrap {
-            top: 0;
-            .menu-toggle {
-                transform: rotate(-180deg);
-            }
-        }
-        h3, .button .text{
-        opacity: 1;
-        }
-        .button{
-            .material-icons {
-                margin-right: 1rem;
-            }
-        }
-
-        h3{
-            margin-bottom: 0.5rem;
-            font-size: 0.875rem;
-            color: var(--light);
-            text-transform: uppercase;
-        }
-    }
-    @media (max-width: 768px) {
-        position: fixed;
-        z-index: 99;
-
-    
-    }
+.icon-sidebar {
+  position: fixed;
+  left: 0;
+  top: var(--nav-height);
+  height: calc(100vh - var(--nav-height));
+  width: var(--sidebar-width);
+  background: #333;
+  color: var(--light);
+  display: flex;
+  align-items: flex-start;
+  z-index: 999;
+  padding-top: 0.75rem;
 }
 
+.icon-sidebar .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  align-items: center;
+}
 
+/* footer removed */
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --icon-size: 48px;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--light);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.icon-button .material-icons { font-size: 24px }
+
+.icon-button:hover { background: rgba(255,255,255,0.04) }
+
+.icon-button { position: relative }
+.icon-button .label {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  height: var(--icon-size);
+  min-width: 140px;
+  max-width: calc(100vw - var(--icon-size) - 3rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  background: rgba(255,255,255,0.04);
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  color: var(--light);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 260ms cubic-bezier(.2,.9,.2,1), transform 260ms cubic-bezier(.2,.9,.2,1);
+}
+
+.icon-button:hover .label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.admin-toggle-btn { background: transparent; border: none; color: inherit }
+
+.admin-view .material-icons { color: #991b1b }
+.admin-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-view:hover .material-icons { color: #991b1b }
+
+.user-view .material-icons { color: #16a34a }
+.user-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.user-view:hover .material-icons { color: #16a34a }
+
+.infographics-btn .material-icons { color: #991b1b }
+.infographics-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.infographics-btn:hover .material-icons { color: #991b1b }
+
+.admin-settings-btn .material-icons { color: #991b1b }
+.admin-settings-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-settings-btn:hover .material-icons { color: #991b1b }
+
+@media (max-width: 480px) {
+  .icon-sidebar { width: 56px }
+  .icon-button { --icon-size: 44px; width: var(--icon-size); height: var(--icon-size); }
+  .icon-button .label { display: none }
+}
+
+@media (max-width: 768px) {
+  .icon-sidebar {
+    transform: translateX(-100%);
+    transition: transform 240ms cubic-bezier(.2,.9,.2,1);
+    width: 200px;
+    left: 0;
+    z-index: 10010;
+    pointer-events: auto;
+  }
+
+  .icon-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    z-index: 10000;
+    top: var(--nav-height, 64px);
+  }
+
+  .icon-sidebar .icon-button {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-button .label { transition: none !important }
+}
+
+@media (max-width: 480px) {
+  .icon-sidebar {
+    width: 56px !important;
+  }
+
+  .icon-sidebar.open {
+    width: 72px !important;
+  }
+
+  .icon-sidebar { transform: translateX(-100%); }
+  .icon-sidebar.open { transform: translateX(0); }
+}
 </style>

@@ -1,14 +1,13 @@
 <template>
   <div class="layout">
-    
+
     <div class="navbar-wrapper">
-      <navBar />
+      <navBar @toggle-sidebar="onToggleSidebar" />
     </div>
 
-    
     <div class="body">
       <aside class="sidebar">
-        <barSide />
+        <barSide ref="sidebarRef" />
       </aside>
 
       <main class="main-content">
@@ -21,12 +20,19 @@
 <script setup>
 import navBar from './components/navBar.vue'
 import barSide from './components/barSide.vue'
+import { ref } from 'vue'
+
+const sidebarRef = ref(null)
+
+const onToggleSidebar = () => {
+  if (sidebarRef.value && sidebarRef.value.toggleFromParent) sidebarRef.value.toggleFromParent()
+}
 </script>
 
 <style lang="scss">
 :root {
-  --sidebar-width: 300px;
-  --nav-height: 64px; /* height of the top navbar — adjust if needed */
+  --sidebar-width: 64px;
+  --nav-height: 64px;
   --light: #e0e0e0;
   --primary: #666;
   color-scheme: light dark;
@@ -54,15 +60,13 @@ button {
   outline: none;  
 }
 
-/* layout container handled by .body and other elements */
-
 .layout, html, body, #app {
   height: 100%;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .body {
-  display: block; /* keep sidebar fixed; main content will be centered independently */
+  display: block;
   min-height: 100%;
 }
 
@@ -71,20 +75,19 @@ button {
 }
 
 .sidebar {
-  position: fixed; /* keep sidebar visible while page scrolls */
+  position: fixed;
   left: 0;
-  top: var(--nav-height); /* sit below the navbar */
+  top: var(--nav-height);
   height: calc(100vh - var(--nav-height));
   width: var(--sidebar-width);
   pointer-events: auto;
 }
 
 .main-content {
-  max-width: 1100px; /* content width to center */
-  margin: 0 auto; /* center in viewport, ignoring sidebar width */
+  max-width: 1100px;
+  margin: 0 auto;
   padding: 2rem;
-  /* add safe left padding so content isn't obscured by the sidebar on small screens */
-  padding-left: calc(2rem + var(--sidebar-width) / 8);
+  padding-left: calc(var(--sidebar-width) + 1rem);
   height: calc(100vh - var(--nav-height));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -92,8 +95,15 @@ button {
 
 @media (max-width: 768px) {
   .main-content {
-    padding-left: 6rem;
-    max-width: 95%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    max-width: 100%;
+  }
+  .sidebar {
+    width: 0;
+    left: 0;
+    top: var(--nav-height);
+    height: calc(100vh - var(--nav-height));
   }
 }
 

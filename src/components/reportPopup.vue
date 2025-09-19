@@ -2,15 +2,23 @@
   <teleport to="body">
     <div class="popup-overlay" @click.self="$emit('close')">
       <div class="popup" :class="type">
-        <h2>{{ type === 'success' ? 'Report Submitted' : 'Submission Failed' }}</h2>
-        <button @click="$emit('close')">Close</button>
+        <h2>{{ type === 'success' ? 'Report Submitted!' : 'Submission Failed!' }}</h2>
+        <button class="btn outline" @click="goHome">Back to Home</button>
       </div>
     </div>
   </teleport>
 </template>
 
 <script setup>
-defineProps(['type'])
+import { useRouter } from 'vue-router'
+const props = defineProps(['type'])
+const router = useRouter()
+const emit = defineEmits(['close'])
+
+function goHome() {
+  emit('close')
+  router.push('/')
+}
 </script>
 
 <style scoped>
@@ -39,18 +47,30 @@ defineProps(['type'])
 .popup.success { border: 2px solid #10b981; }
 .popup.error { border: 2px solid #ff5252; }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #646cff;
-  margin-top: 1rem;
+.btn {
+  padding: .5rem .9rem;
+  border-radius: .6rem;
+  border: none;
   cursor: pointer;
-  transition: border-color 0.25s;
+  font-weight: 700;
+  font-family: inherit;
 }
+.btn.outline {
+  background: transparent;
+  border: 1px solid #646cff;
+  color: #e5e7eb;
+}
+.btn.outline:hover,
+.btn.outline:focus,
+.btn.outline:focus-visible {
+  background: #646cff;
+  color: #e5e7eb;
+  border-color: transparent;
+}
+.btn.outline:active {
+  transform: translateY(1px);
+}
+.btn + * { margin-top: 1rem; }
 
 @media (max-width: 786px) {
   .popup { 

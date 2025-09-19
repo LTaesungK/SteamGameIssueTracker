@@ -1,0 +1,67 @@
+/*Global responsive helpers*/
+:root {
+  --safe-padding: 1rem;
+}
+html,body,#app { height: 100%; }
+img, video { max-width: 100%; height: auto; }
+input, textarea, select, button { max-width: 100%; }
+.container { padding-left: var(--safe-padding); padding-right: var(--safe-padding); }
+
+@media (max-width: 360px) {
+  :root { font-size: 14px; }
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  left: 0;
+  top: var(--nav-height, 64px);
+  width: 100vw;
+  height: calc(100vh - var(--nav-height, 64px));
+  background: rgba(0,0,0,0.4);
+  z-index: 10000;
+}
+
+.center-viewport {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 100vh !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+.center-viewport--column {
+  flex-direction: column !important;
+}
+
+.center-viewport-absolute {
+  position: fixed !important;
+  top: var(--nav-height, 0) !important;
+  left: var(--sidebar-width, 0) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 900 !important;
+  box-sizing: border-box;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  pointer-events: none !important;
+}
+
+.center-viewport-absolute > * {
+  pointer-events: none !important;
+}
+
+.center-viewport-absolute .centered-form,
+.center-viewport-absolute .formkit-form,
+.center-viewport-absolute .form-container,
+.center-viewport-absolute .popup {
+  pointer-events: auto !important;
+}
+
+@media (max-width: 768px) {
+  .center-viewport-absolute { left: 0 !important; top: var(--nav-height, 0) !important; }
+}
