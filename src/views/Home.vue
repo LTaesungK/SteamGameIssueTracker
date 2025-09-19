@@ -43,15 +43,27 @@
       <div v-else-if="!reports.length" class="list-row"><div>No reports yet.</div></div>
 
       <div
-        v-for="r in reports"
-        :key="r._id"
-        class="list-row"
-        @click="openDetails(r)"
-      >
-        <div class="col topic">
-          <h3 class="title">{{ r.title }}</h3>
-          <div class="bugtype-text" :style="{backgroundColor: getTagColor(r.bugType)}"> {{ r.bugType }} </div>
-        </div>
+  v-for="r in reports"
+  :key="r._id"
+  class="list-row"
+  @click="openDetails(r)"
+>
+  <div class="col topic">
+    <h3 class="title">{{ r.title }}</h3>
+
+    <div class="type-and-tag">
+      <span class="bugtype-text" :style="{ backgroundColor: getTagColor(r.bugType) }">{{ r.bugType }}</span>
+      <template v-if="r.admin?.fixed || r.admin?.viewed">
+        <span class="sep"> | </span>
+        <span
+          class="admin-tag"
+          :class="{ fixed: r.admin?.fixed, viewed: !r.admin?.fixed && r.admin?.viewed }"
+        >
+          {{ r.admin?.fixed ? 'Fixed' : 'Viewed' }}
+        </span>
+      </template>
+    </div>
+  </div>
 
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
@@ -359,6 +371,12 @@ onMounted(async () => {
   color: #e0e0e0;
   outline: none;
 }
+
+.sep { color: #cfcfcf; opacity: .7; }
+.admin-tag { font-weight: 500; }
+.admin-tag.fixed { color: #c9ccca; }
+.admin-tag.viewed { color: #c9ccca; }
+
 
 .like-symbol { font-size: 16px; vertical-align: middle; margin-left: .5rem; color: #cfcfcf; opacity: 0.9; }
 .like-symbol.liked { color: #646cff; opacity: 1; }
