@@ -100,8 +100,10 @@
     :liked="selectedReport?.liked"
     :likeCount="selectedReport?.likeCount"
     :canLike="!!user"
+    :isAdmin="!!user?.isAdmin"
     @close="showDetails = false; selectedReport = null"
     @toggle-like="(r) => toggleLike(r)"
+    @admin-updated="onAdminUpdated"
   />
 
   <ConfirmDelete
@@ -308,6 +310,13 @@ const toggleLike = async (report) => {
   } finally {
     liking.value.delete(id)
   }
+}
+
+function onAdminUpdated({ id, admin }) {
+  if (selectedReport?.value && (selectedReport.value._id === id || selectedReport.value.id === id)) {
+    selectedReport.value = { ...selectedReport.value, admin: { ...admin } }
+  }
+  reports.value = reports.value.map(r => (r._id === id || r.id === id) ? { ...r, admin: { ...admin } } : r)
 }
 
 onMounted(async () => {
