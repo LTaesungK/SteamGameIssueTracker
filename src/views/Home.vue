@@ -121,7 +121,7 @@ import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
-
+import { fetchReports } from '../utility/fetchReports.js'
 import { useAuth } from '../stores/auth.js'
 
 
