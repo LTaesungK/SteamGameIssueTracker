@@ -7,7 +7,7 @@ const { MongoClient, ObjectId } = require("mongodb");
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
-const STEAM_API_KEY = process.env.STEAM_API_KEY || "0DDC0A2EA92626497BCDE0116C282779"; // put your key
+const STEAM_API_KEY = process.env.STEAM_API_KEY || "AFCCB539E5E45B350D9695C4656A3F87"; // put your key
 
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
@@ -273,6 +273,32 @@ app.post("/api/reports/:id/like", async (req, res) => {
   } catch (e) {
     console.error("POST /api/reports/:id/like error:", e);
     res.status(500).json({ ok: false, error: "Failed to toggle like" });
+  }
+});
+
+app.post("/api/reports/:id/admin-status", requireAdmin, async (req, res) => {
+  const { id } = req.params
+  const status = String(req.body?.status || '').toLowerCase()
+  if (!['none', 'viewed', 'fixed'].includes(status)) {
+    return res.status(400).json({ ok: false, error: "Invalid status" })
+  }
+
+  try {
+    const or = [{ _id: id }]
+    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) })
+    const report = await db.collection("reports").findOne({ $or: or })
+    if (!report) return res.status(404).json({ ok: false, error: "Not found" })
+
+    const update =
+      status === 'none'   ? { "admin.viewed": false, "admin.fixed": false } :
+      status === 'viewed' ? { "admin.viewed": true,  "admin.fixed": false } :
+                            { "admin.viewed": true,  "admin.fixed": true }
+
+    await db.collection("reports").updateOne({ _id: report._id }, { $set: update })
+    return res.json({ ok: true, admin: { viewed: update["admin.viewed"], fixed: update["admin.fixed"] } })
+  } catch (e) {
+    console.error("POST /api/reports/:id/admin-status error:", e)
+    return res.status(500).json({ ok: false, error: "Server error" })
   }
 });
 
