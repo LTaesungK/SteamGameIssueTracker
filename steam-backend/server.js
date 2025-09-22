@@ -7,7 +7,7 @@ const { MongoClient, ObjectId } = require("mongodb");
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
-const STEAM_API_KEY = process.env.STEAM_API_KEY || "CFE2874D3623B9F28479B0D2B75D32FD"; // put your key
+const STEAM_API_KEY = process.env.STEAM_API_KEY || "AFCCB539E5E45B350D9695C4656A3F87"; // put your key
 
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
