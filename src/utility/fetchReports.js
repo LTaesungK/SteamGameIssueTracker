@@ -1,11 +1,11 @@
 import axios from 'axios'
 
 // ===== List (/api/reports) =====
-export const fetchReports = async ({ reports, loading, error, totalItems, q, type, page, limit }) => {
+export const fetchReports = async ({ reports, loading, error, totalItems, q, type, page, limit, sort }) => {
   loading.value = true
   error.value = ''
   try {
-    const url = `/api/reports?q=${encodeURIComponent(q.value)}&type=${encodeURIComponent(type.value)}&page=${page.value}&limit=${limit.value}`
+    const url = `/api/reports?q=${encodeURIComponent(q.value)}&type=${encodeURIComponent(type.value)}&page=${page.value}&limit=${limit.value}&sort=${encodeURIComponent(sort.value)}`
     const { data } = await axios.get(url, { withCredentials: true })
 
     const items = Array.isArray(data) ? data : (data.items || [])

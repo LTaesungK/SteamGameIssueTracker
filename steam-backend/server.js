@@ -178,7 +178,7 @@ app.post("/api/report", async (req, res) => {
   }
 });
 
- app.get("/api/reports", async (req, res) => {
+app.get("/api/reports", async (req, res) => {
   try {
     const { q, type, page = 1, limit = 999999999 } = req.query;
 
@@ -191,12 +191,20 @@ app.post("/api/report", async (req, res) => {
     }
     if (type) filter.bugType = String(type).toUpperCase();
 
+  
+    const sortParam = String(req.query.sort || 'LATEST').toUpperCase().trim();
+    const sortSpec =
+      sortParam === 'OLDEST'      ? { date: 1,  _id: 1 } :
+      sortParam === 'MOST LIKED'  ? { likeCount: -1, date: -1, _id: -1 } :
+      sortParam === 'LEAST LIKED' ? { likeCount: 1,  date: -1,  _id: 1 } :
+                                    { date: -1, _id: -1 }; 
+
     const pageNum = Math.max(parseInt(page, 10) || 1, 1);
     const pageSize = Math.min(Math.max(parseInt(limit, 10) || 999999999, 1), 999999999);
 
     const cursor = db.collection("reports")
       .find(filter)
-      .sort({ date: -1, _id: -1 })
+      .sort(sortSpec)
       .skip((pageNum - 1) * pageSize)
       .limit(pageSize);
 
@@ -213,7 +221,6 @@ app.post("/api/report", async (req, res) => {
     }
 
     const total = await db.collection("reports").countDocuments(filter);
-
     res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
   } catch (e) {
     console.error("GET /api/reports error:", e);

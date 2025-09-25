@@ -30,8 +30,8 @@
     </select>
 
     <select 
-    v-model="sortBy" 
-    class="sort-by" 
+    v-model="selectedSort" 
+    class="sort-select" 
     @change="onSortChange"
     >
       <option v-for="so in sortOptions" :key="so" :value="so">{{ so }}</option>
@@ -167,7 +167,7 @@ import { formatLikes } from '../utility/formatLikes.js'
 axios.defaults.withCredentials = true
 
 const doFetch = () =>
-  fetchReports({ reports, loading, error, totalItems, q, type, page, limit })
+  fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 
 const clearSearch = () => {
   q.value = ''
@@ -194,18 +194,21 @@ const type = ref('')
 const bugTypes = ['ALL', 'AUDIO', 'CRASH', 'GAMEPLAY', 'GRAPHICAL', 'PERFORMANCE', 'OTHER']
 const selectedType = ref('ALL')
 
-const sortBy = ref('LATEST')
+const sort = ref('')
+const selectedSort = ref('LATEST')
 const sortOptions = ['LATEST', 'OLDEST', 'MOST LIKED', 'LEAST LIKED']
 
 function onSortChange(){
-  
+  sort.value = selectedSort.value === 'LATEST' ? '' : selectedSort.value
+  page.value = 1
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 }
 
 
 function onTypeChange() {
   type.value = selectedType.value === 'ALL' ? '' : selectedType.value
   page.value = 1
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 }
 
 // Modal state (details)
@@ -263,12 +266,12 @@ const fetchMe = async () => {
 // Pager click handler from vue-awesome-paginate
 const pageClickHandler = (newPage) => {
   if (newPage && newPage !== page.value) page.value = newPage
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 }
 
 // debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit}), 300) }
+const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort}), 300) }
 
 // ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
@@ -374,7 +377,7 @@ function onAdminUpdated({ id, admin }) {
 
 onMounted(async () => {
   await fetchMe()
-  await fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  await fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 })
 </script>
 
@@ -582,7 +585,7 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-.bug-type-select, .sort-by {
+.bug-type-select, .sort-select {
   margin-bottom: .1rem;
   margin-left: 0.5rem;
   padding: .65rem .85rem;
@@ -595,8 +598,8 @@ onMounted(async () => {
   height: 36px;
   cursor: pointer;
 }
-.bug-type-select:hover , .sort-by:hover{ border-color: #646cff; }
-.bug-type-select option , .sort-by option {
+.bug-type-select:hover , .sort-select:hover{ border-color: #646cff; }
+.bug-type-select option , .sort-select option {
   background: #1f1f1f;
   color: #e0e0e0;
 
