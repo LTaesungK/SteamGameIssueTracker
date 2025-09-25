@@ -16,17 +16,17 @@ The Steam Issue Tracker is a responsive web application designed to help smaller
   -Full visibility into all user reports
   -Manage tracked games (via Steam AppID)
   -Search, sort, filter submissions by date, tags, keywords
-  -Edit or delete issues
+  -delete issues
   -Bypass user restrictions
-  -Generate visualisations by time and tag (Chart.js/D3.js)
+  -Generate visualisations by time and tag
   -Audit trail of all admin actions
 
 **Tech Stack**
 Frontend: Vue.js + Vite
-Backend: Flask
+Backend: Nodejs
 Database: MongoDB
 Integrations:
   Steam Web API (auth, games, playtime)
   Google Authenticator / TOTP (MFA)
-Visualisations: Chart.js or D3.js
+Visualisations: Vue Data UI
 
