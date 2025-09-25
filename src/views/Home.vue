@@ -18,6 +18,7 @@
         aria-label="Clear search"
         title="Clear"
       >
+
         <span class="material-icons">close</span>
       </button>
       <select
@@ -59,7 +60,7 @@
         <div class="col likes">
           <div class="like-wrap">
             <span class="like-symbol material-icons" :class="{ liked: r.liked }">thumb_up</span>
-            <span class="like-count">{{ r.likeCount || 0 }}</span>
+            <span class="like-count">{{ formatLikes(r.likeCount || 0) }}</span>
           </div>
         </div>
 
@@ -76,8 +77,12 @@
     <vue-awesome-paginate
     :total-items="totalItems"
     :items-per-page="limit"
-    :max-pages-shown="3"
+    :max-pages-shown="5"
     v-model="page"
+    :disable-breakpoint-buttons="false"
+    :show-breakpoint-buttons="false"
+    :show-ending-buttons="true"
+    :hide-prev-next-when-ends="false"
     @click="pageClickHandler"
   >
 
@@ -85,6 +90,14 @@
     <span>
       <span class ="material-icons">chevron_left </span>
     </span>
+  </template>
+
+  <template #first-page-button>
+    <span class ="material-icons">first_page </span>
+  </template>
+
+  <template #last-page-button>
+    <span class ="material-icons">last_page </span>
   </template>
 
   <template #next-button>
@@ -123,6 +136,7 @@ import ConfirmDelete from '../components/confirmDelete.vue'
 import ExpandReport from '../components/expandReport.vue'
 import { fetchReports } from '../utility/fetchReports.js'
 import { useAuth } from '../stores/auth.js'
+import { formatLikes } from '../utility/formatLikes.js'
 
 
 axios.defaults.withCredentials = true
@@ -395,6 +409,28 @@ onMounted(async () => {
   font-weight: 600;
   color: #d7d7d7;
 }
+
+.list-row .col.topic { min-width: 0; }
+.list-row .title {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-row .col.author{
+  min-width: 0;
+}
+.list-row .author{
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+
 .list-header,
 .list-row {
   display: grid;
@@ -544,6 +580,22 @@ onMounted(async () => {
     background-color: #646cff;
   }
 
+  :deep(.first-page-button) {
+    font-size: 0.2rem;
+  }
+
+  :deep(.last-page-button) {
+    font-size: 0.2rem;
+  }
+
+  :deep(.back-button) {
+    font-size: 0.1rem;
+  }
+
+  :deep(.next-button) {
+    font-size: 0.1rem;
+  }
+
 @media (max-width: 720px) {
   .list-header { display: none; }
 
@@ -596,6 +648,14 @@ onMounted(async () => {
     font-size: 0.7rem;
   }
 
+  :deep(.first-page-button) {
+    font-size: 0.2rem;
+  }
+
+  :deep(.last-page-button) {
+    font-size: 0.2rem;
+  }
+  
   :deep(.paginate-buttons:hover) {
     background-color: #646cff;
   }

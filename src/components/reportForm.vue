@@ -138,7 +138,7 @@ async function handleSubmit(data) {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2rem 1rem;
+  padding: 0rem 0rem;
   box-sizing: border-box;
   flex-direction: column;
   width: 100%;
@@ -146,13 +146,13 @@ async function handleSubmit(data) {
 
 .centered-form .formkit-form {
   width: 480px;
-  max-width: 90vw;
+  
 }
 
 .centered-form .formkit-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   align-items: center;
 }
 
@@ -164,11 +164,11 @@ async function handleSubmit(data) {
 .centered-form .formkit-form .formkit-messages,
 .centered-form > .formkit-messages {
   min-height: 1.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0rem;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: #ffb4b4;
+  justify-content: left;
+  color: #ff5252;
   font-size: 0.95rem;
 }
 
@@ -189,26 +189,25 @@ async function handleSubmit(data) {
   margin-right: auto;
 }
 .formkit-outer {
-  position: relative;
-  padding-bottom: 2.4rem !important;
+  padding-bottom: 0rem !important;
 }
 
 .formkit-outer .formkit-messages,
 .formkit-outer .formkit-message-list,
 .formkit-outer .formkit-message {
-  position: absolute !important;
+  position: static !important;
   left: 1rem !important;
   right: 1rem !important;
-  bottom: 0.25rem !important;
+  bottom: 0rem !important;
   max-height: 4rem !important;
-  color: #ffb4b4 !important;
+  color: #f64c4c !important;
   font-size: 0.9rem !important;
   line-height: 1.25rem !important;
   overflow: visible !important;
   white-space: normal !important;
   text-overflow: clip !important;
   text-align: left !important;
-  padding-top: 0 !important;
+  padding-top: 0rem !important;
 }
 
 .formkit-outer .formkit-message {
@@ -241,7 +240,7 @@ async function handleSubmit(data) {
 .centered-title {
   text-align: center;
   margin: 0 0 1.5rem 0;
-  color: #e5e7eb;
+  color: #e5e7eb !important;
   font-weight: 800;
   font-size: 1.75rem;
 }
@@ -261,7 +260,7 @@ async function handleSubmit(data) {
   }
 }
 
-.form-actions { width: 80%; max-width: 420px; margin-top: 0.5rem; display:flex; justify-content:center; }
+.form-actions { width: 80%; max-width: 420px; margin-top: 0rem; display:flex; justify-content:center; }
 
 .formkit-form .formkit-actions,
 .formkit-form .formkit-submit {
