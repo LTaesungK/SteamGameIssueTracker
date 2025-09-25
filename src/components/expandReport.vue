@@ -163,7 +163,11 @@ async function setAdminStatus(status) {
 .cd-meta .bug{ text-transform:uppercase; opacity:.9; }
 .cd-meta .admin-tag{ opacity:.9; text-transform:none; color:#dcdcdc }
 .cd-meta .bar{ opacity:.6; }
-.cd-message{ margin:.35rem 0 .9rem; }
+.cd-message{ 
+  margin:.35rem 0 .9rem;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .desc{
   margin:0; white-space:pre-wrap; font-family:inherit; line-height:1.4; color:#e8e8e8;
 }
@@ -182,6 +186,15 @@ async function setAdminStatus(status) {
   padding-top: .5rem;
   margin-bottom: -1.5rem;
 
+}
+
+.desc{
+  margin:0;
+  white-space: pre-wrap;          
+  overflow-wrap: anywhere;       
+  word-break: break-word;         
+  line-break: anywhere;           
+  max-width: 100%;
 }
 .admin-controls{
   position: static;
