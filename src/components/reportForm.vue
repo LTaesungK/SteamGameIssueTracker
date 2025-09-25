@@ -258,6 +258,9 @@ async function handleSubmit(data) {
     font-size: 0.7rem;
     margin-bottom: 1rem;
   }
+  .centered-form .formkit-form {
+    max-width: 130%;
+  }
 }
 
 .form-actions { width: 80%; max-width: 420px; margin-top: 0rem; display:flex; justify-content:center; }
