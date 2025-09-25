@@ -750,6 +750,12 @@ onMounted(async () => {
     margin-left: 0;
   }
 
+  .sort-select{
+    grid-area: select;
+    width: 48%;
+    margin-left: 8.5rem;  
+  }
+
 }
 
 </style>
