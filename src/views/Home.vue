@@ -596,21 +596,26 @@ onMounted(async () => {
 :deep(.next-button) { font-size: 0.1rem; }
 
 @media (max-width: 720px) {
-  .home-page { --control-h: 36px; }
-
   .list-header { display: none; }
 
-  .list-row .col.author,
-  .list-row .col.date,
-  .list-row .col.likes { display: none; }
-
-  .has-actions .list-row { grid-template-columns: 1fr .3fr; }
   .list-row {
-    grid-template-columns: 1fr;
-    &:hover { background: #313131; }
-    .col { margin-bottom: .25rem; }
-    .col.actions { text-align: left; margin-top: .25rem; }
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
   }
+
+  .list-row .col.topic   { flex: 0 0 100%; }  
+  .list-row .col.date    { flex: 1 0; text-align: left;}    
+  .list-row .col.likes   { flex: 1 0; text-align: center; } 
+  .list-row .col.actions { flex: 1 0; text-align: right; } 
+
+  .list-row .col.author  { display: none; }  
+
+ 
+  .list-row .col.topic,
+  .list-row .col.date,
+  .list-row .col.likes,
+  .list-row .col.actions { min-width: 0; }
 
   .submissions-list {
     max-height: none;
@@ -653,6 +658,7 @@ onMounted(async () => {
     margin-bottom: 0.5rem;
     max-width: 100%;
     margin-left: 0;
+    margin-bottom: 20px;
   }
   .search { 
     grid-area: input;
