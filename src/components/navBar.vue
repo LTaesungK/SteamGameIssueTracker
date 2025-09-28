@@ -111,7 +111,8 @@ onMounted(async () => {
   min-width: 0;
   max-width: 100%;
   white-space: nowrap;
-  overflow: show;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
   line-height: 1;
 }
@@ -122,17 +123,17 @@ onMounted(async () => {
 }
 
 
-@media (max-width: 900px) {
+@media (max-width: 568px) {
   .user { max-width: min(55vw, 340px); }
-  .user .name { max-width: 20ch; }
+  .user .name { max-width: 32ch; }
 }
 
-
+/*
 @media (max-width: 560px) {
   .user .name { display: none; }
   .user { max-width: fit-content; }
 }
-
+*/
 .image-btn img { height: 36px; width: auto; display: block; }
 .btn { padding: .5rem .9rem; border-radius: .6rem; border: none; cursor: pointer; font-weight: 700; }
 .image-btn { padding: 0; display: inline-flex; align-items: center; justify-content: center; }
