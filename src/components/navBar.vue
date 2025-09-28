@@ -111,8 +111,7 @@ onMounted(async () => {
   min-width: 0;
   max-width: 100%;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: show;
   font-weight: 600;
   line-height: 1;
 }
@@ -125,7 +124,7 @@ onMounted(async () => {
 
 @media (max-width: 900px) {
   .user { max-width: min(55vw, 340px); }
-  .user .name { max-width: 14ch; }
+  .user .name { max-width: 20ch; }
 }
 
 
