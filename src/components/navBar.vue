@@ -7,11 +7,14 @@
     <div class="spacer" />
     <div v-if="user" class="user">
       <img :src="user.profile?.photos?.[2]?.value || user.profile?.avatarfull" class="avatar" alt="avatar" />
-      <span class="name">{{ user.profile?.displayName || user.profile?.personaname }}</span>
-      <button class="btn outline" @click="handleLogout">LOG OUT</button>
+      <span
+        class="name"
+        :title="user.profile?.displayName || user.profile?.personaname"
+      >{{ user.profile?.displayName || user.profile?.personaname }}</span>
+      <button class="btn outline logout-btn" @click="handleLogout">LOG OUT</button>
     </div>
     <button v-else class="btn steam image-btn" @click="loginWithSteam" aria-label="Login with Steam">
-  <img src="../assets/STEAMSignIn.png" alt="Login with Steam" />
+      <img src="../assets/STEAMSignIn.png" alt="Login with Steam" />
     </button>
   </header>
 </template>
@@ -77,6 +80,7 @@ onMounted(async () => {
   color: #e5e7eb;
   border-radius: 0;
   z-index: 999;
+  overflow: hidden;
 }
 .mobile-menu { display: none; background: none; border: none; color: inherit; }
 .mobile-menu .material-icons { font-size: 1.6rem }
@@ -92,12 +96,47 @@ onMounted(async () => {
 .nav .brand { margin-left: 8px; }
 .brand { font-weight: 800; }
 .spacer { flex: 1; }
-.user { display: flex; align-items: center; gap: .6rem; }
+.user {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  max-width: min(48vw, 420px);   
+  min-width: 0;                 
+  overflow: hidden;
+  flex-shrink: 1;
+}
 .avatar { width: 28px; height: 28px; border-radius: 9999px; }
-.name { font-weight: 600; }
+.name {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  line-height: 1;
+}
+.logout-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: .45rem .8rem;
+}
+
+
+@media (max-width: 900px) {
+  .user { max-width: min(55vw, 340px); }
+  .user .name { max-width: 14ch; }
+}
+
+
+@media (max-width: 560px) {
+  .user .name { display: none; }
+  .user { max-width: fit-content; }
+}
+
+.image-btn img { height: 36px; width: auto; display: block; }
 .btn { padding: .5rem .9rem; border-radius: .6rem; border: none; cursor: pointer; font-weight: 700; }
 .image-btn { padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.image-btn img { height: 36px; width: auto; display: block; }
 .btn.steam { background: #646cff; color: #e5e7eb; }
 .btn.outline { background: transparent; border: 1px solid #646cff; color: #e5e7eb; }
 
