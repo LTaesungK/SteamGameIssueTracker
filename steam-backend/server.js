@@ -220,6 +220,7 @@ app.get("/api/reports", async (req, res) => {
       items = items.map(it => ({ ...it, liked: false, likeCount: it.likeCount || 0 }));
     }
 
+    
     const total = await db.collection("reports").countDocuments(filter);
     res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
   } catch (e) {
