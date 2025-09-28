@@ -599,7 +599,7 @@ onMounted(async () => {
 :deep(.back-button),
 :deep(.next-button) { font-size: 0.1rem; }
 
-@media (max-width: 720px) {
+@media (max-width: 630px) {
   .list-header { display: none; }
 
   .list-row {
@@ -609,12 +609,10 @@ onMounted(async () => {
   }
 
   .list-row .col.topic   { flex: 0 0 100%; }  
-  .list-row .col.date    { flex: 1 0; text-align: left;}    
-  .list-row .col.likes   { flex: 1 0; text-align: center; } 
-  .list-row .col.actions { flex: 1 0; text-align: right; } 
-
-  .list-row .col.author  { display: none; }  
-
+  .list-row .col.date    { flex: 0 0; text-align: right; order: 1;}    
+  .list-row .col.likes   { flex: 1 0; text-align: right; order: 3;} 
+  .list-row .col.actions { flex: 5 2; text-align: right; order: 2;}
+  .list-row .col.author  { display: none; }
  
   .list-row .col.topic,
   .list-row .col.date,

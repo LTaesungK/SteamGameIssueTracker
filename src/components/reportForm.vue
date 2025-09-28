@@ -225,7 +225,7 @@ async function handleSubmit(data) {
 .formkit-input,
 .formkit-textarea,
 .formkit-select {
-  color: rgb(177, 177, 177) !important;
+  color: #ffffff !important;
   background-color: rgb(50, 50, 50);
 }
 
@@ -238,6 +238,10 @@ async function handleSubmit(data) {
   min-height: 12rem;
 }
 
+.formkit-outer[data-type="select"] .formkit-input option {
+  color: #ffffff;
+  background: #232323;
+}
 .centered-title {
   text-align: center;
   margin: 0 0 1.5rem 0;
