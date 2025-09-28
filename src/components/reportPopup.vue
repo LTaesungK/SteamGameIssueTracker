@@ -22,8 +22,8 @@ function goHome() {
 </script>
 
 <style scoped>
-
 .popup-overlay {
+  
   position: fixed;
   inset: 0;
   display: flex;
@@ -34,6 +34,7 @@ function goHome() {
 }
 
 .popup {
+  font-size: 25px;
   position: relative;
   width: 100%;
   max-width: 320px;
@@ -56,6 +57,7 @@ function goHome() {
   font-family: inherit;
 }
 .btn.outline {
+  font-size: 18px;
   background: transparent;
   border: 1px solid #646cff;
   color: #e5e7eb;
@@ -74,7 +76,7 @@ function goHome() {
 
 @media (max-width: 786px) {
   .popup { 
-    max-width: 90vw; 
+    max-width: 320px; 
     padding: 1rem; 
   }
 }
