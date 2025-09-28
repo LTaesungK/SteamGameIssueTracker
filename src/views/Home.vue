@@ -596,22 +596,42 @@ onMounted(async () => {
 :deep(.next-button) { font-size: 0.1rem; }
 
 @media (max-width: 720px) {
-  .home-page { --control-h: 36px; }
+  // .home-page { --control-h: 36px; }
+
+  // .list-header { display: none; }
+
+  // .list-row .col.author { display: none; }
+  // .list-row .col.date,
+  // .list-row .col.likes 
+
+  // .has-actions .list-row { grid-template-columns: 1fr .3fr; }
+  
+  // .list-row {
+  //   grid-template-columns: 1fr;
+  //   &:hover { background: #313131; }
+  //   .col { margin-bottom: .25rem; }
+  //   .col.actions { text-align: left; margin-top: .25rem; }
+  // }
 
   .list-header { display: none; }
 
-  .list-row .col.author,
-  .list-row .col.date,
-  .list-row .col.likes { display: none; }
-
-  .has-actions .list-row { grid-template-columns: 1fr .3fr; }
-  .list-row {
-    grid-template-columns: 1fr;
-    &:hover { background: #313131; }
-    .col { margin-bottom: .25rem; }
-    .col.actions { text-align: left; margin-top: .25rem; }
+  .list-row,
+  .has-actions .list-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "topic topic topic"
+      "date  likes actions";
+    row-gap: .35rem;
+    column-gap: 1rem;
   }
 
+  .list-row .col.topic   { grid-area: topic; }
+  .list-row .col.date    { grid-area: date;  text-align: left; }
+  .list-row .col.likes   { grid-area: likes; text-align: center; }
+  .list-row .col.actions { grid-area: actions; text-align: right; }
+  .list-row .col.author  { display: none; }
+}
   .submissions-list {
     max-height: none;
     overflow: visible;
@@ -677,5 +697,5 @@ onMounted(async () => {
     min-width: 0; 
     margin-left: 0; 
   }
-}
+
 </style>
