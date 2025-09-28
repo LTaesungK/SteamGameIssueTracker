@@ -57,7 +57,6 @@
       >
         <div class="col topic">
           <h3 class="title">{{ r.title }}</h3>
-
           <div class="type-and-tag">
             <span class="bugtype-text" :style="{ backgroundColor: getTagColor(r.bugType) }">{{ r.bugType }}</span>
             <template v-if="r.admin?.fixed || r.admin?.viewed">
@@ -106,15 +105,12 @@
       <template #prev-button>
         <span><span class="material-icons">chevron_left</span></span>
       </template>
-
       <template #first-page-button>
         <span class="material-icons">first_page</span>
       </template>
-
       <template #last-page-button>
         <span class="material-icons">last_page</span>
       </template>
-
       <template #next-button>
         <span class="material-icons">chevron_right</span>
       </template>
@@ -166,9 +162,7 @@ const clearSearch = () => {
   doFetch()
 }
 
-
 const { user, setLogin, logout, viewAsUser } = useAuth()
-
 
 const reports = ref([])
 const loading = ref(false)
@@ -177,7 +171,6 @@ const loadingUser = ref(true)
 const q = ref('')
 const deleting = ref(new Set())
 const liking = ref(new Set())
-
 
 const totalItems = ref(0)
 const page = ref(1)
@@ -190,35 +183,30 @@ const sort = ref('')
 const selectedSort = ref('LATEST')
 const sortOptions = ['LATEST', 'OLDEST', 'MOST LIKED', 'LEAST LIKED']
 
-function onSortChange () {
+function onSortChange() {
   sort.value = selectedSort.value === 'LATEST' ? '' : selectedSort.value
   page.value = 1
   fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
 
-function onTypeChange () {
+function onTypeChange() {
   type.value = selectedType.value === 'ALL' ? '' : selectedType.value
   page.value = 1
   fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
 
-
 const showDetails = ref(false)
 const selectedReport = ref(null)
-
 
 const showConfirm = ref(false)
 const reportToDelete = ref(null)
 
-
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
 
-
-function openDetails (r) {
+function openDetails(r) {
   selectedReport.value = r
   showDetails.value = true
 }
-
 
 const fetchMe = async () => {
   loadingUser.value = true
@@ -236,22 +224,27 @@ const fetchMe = async () => {
 
 const getTagColor = (bugType) => {
   switch (bugType?.toLowerCase()) {
-    case 'audio': return '#5865f233'
-    case 'crash': return '#ed424533'
-    case 'gameplay': return '#00adef33'
-    case 'graphical': return '#fee75c33'
-    case 'performance': return '#57f28733'
-    case 'other': return '#4b5563'
-    default: return '#eb459e33'
+    case 'audio':
+      return '#5865f233'
+    case 'crash':
+      return '#ed424533'
+    case 'gameplay':
+      return '#00adef33'
+    case 'graphical':
+      return '#fee75c33'
+    case 'performance':
+      return '#57f28733'
+    case 'other':
+      return '#4b5563'
+    default:
+      return '#eb459e33'
   }
 }
-
 
 const pageClickHandler = (newPage) => {
   if (newPage && newPage !== page.value) page.value = newPage
   fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
-
 
 let t
 const debouncedFetch = () => {
@@ -259,7 +252,6 @@ const debouncedFetch = () => {
   page.value = 1
   t = setTimeout(() => fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort }), 300)
 }
-
 
 const onClickDelete = (r) => {
   reportToDelete.value = r
@@ -285,12 +277,9 @@ const deleteReport = async (id) => {
     alert('Only admins can delete reports.')
     return
   }
-
-
   deleting.value.add(id)
   const prev = reports.value
   reports.value = prev.filter(r => r._id !== id)
-
   try {
     const res = await axios.delete(`/api/reports/${id}`)
     if (!res.data?.ok) throw new Error(res.data?.error || 'Unknown delete error')
@@ -311,7 +300,6 @@ const toggleLike = async (report) => {
     alert('Please log in to like reports.')
     return
   }
-
   const id = report._id
   liking.value.add(id)
   const prevReports = reports.value.map(r => ({ ...r }))
@@ -322,14 +310,12 @@ const toggleLike = async (report) => {
     const count = (r.likeCount || 0) + (liked ? 1 : -1)
     return { ...r, liked, likeCount: Math.max(0, count) }
   })
-
   if (selectedReport.value && selectedReport.value._id === id) {
     const cur = selectedReport.value
     const liked = !cur.liked
     const count = (cur.likeCount || 0) + (liked ? 1 : -1)
     selectedReport.value = { ...cur, liked, likeCount: Math.max(0, count) }
   }
-
   try {
     const url = `/api/reports/${encodeURIComponent(id)}/like`
     const res = await axios.post(url)
@@ -354,7 +340,7 @@ const toggleLike = async (report) => {
   }
 }
 
-function onAdminUpdated ({ id, admin }) {
+function onAdminUpdated({ id, admin }) {
   if (selectedReport?.value && (selectedReport.value._id === id || selectedReport.value.id === id)) {
     selectedReport.value = { ...selectedReport.value, admin: { ...admin } }
   }
@@ -376,24 +362,19 @@ onMounted(async () => {
   padding: 2rem;
   background: #242424;
   color: #e0e0e0;
-
-
   --control-h: 40px;
-
   h1 { font-size: 2.2rem; margin-bottom: .5rem; }
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
-
 
 .search-bar {
   width: 100%;
   max-width: 1000px;
   display: flex;
-  align-items: center;    
+  align-items: center;
   margin-bottom: 1rem;
   gap: 0.5rem;
 }
-
 
 .search,
 .bug-type-select,
@@ -406,10 +387,9 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
-
 .search {
   flex: 1;
-  padding: 0 .85rem;        
+  padding: 0 .85rem;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;
   color: #e0e0e0;
@@ -418,21 +398,18 @@ onMounted(async () => {
 .search::placeholder { color: #9aa0a6; }
 .search:focus { border-color: #646cff; }
 
-
 .bug-type-select,
 .sort-select {
-  padding: 0 2.2rem 0 .85rem;     
+  padding: 0 2.2rem 0 .85rem;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;
   color: #e0e0e0;
   outline: none;
   font-weight: 500;
   cursor: pointer;
-
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-
   background-image:
     linear-gradient(transparent, transparent),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23e0e0e0'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
@@ -442,7 +419,6 @@ onMounted(async () => {
 }
 .bug-type-select:hover, .sort-select:hover { border-color: #646cff; }
 .bug-type-select option, .sort-select option { background: #1f1f1f; color: #e0e0e0; }
-
 
 .clear-btn {
   width: var(--control-h);
@@ -460,7 +436,6 @@ onMounted(async () => {
 .clear-btn:hover { background: #313131; }
 .clear-btn .material-icons,
 .clear-btn .material-symbols-outlined { font-size: 22px; line-height: 1; }
-
 
 .sep { color: #cfcfcf; opacity: .7; }
 .admin-tag { font-weight: 500; }
@@ -540,21 +515,14 @@ onMounted(async () => {
   border-bottom: 1px solid #3a3a3a;
   font-weight: 600;
   color: #d7d7d7;
-
-  .col {
-    text-transform: uppercase;
-    font-size: .82rem;
-    letter-spacing: .03em;
-  }
+  .col { text-transform: uppercase; font-size: .82rem; letter-spacing: .03em; }
 }
 
 .list-row {
   padding: 1rem;
   border-bottom: 1px solid #3a3a3a;
   transition: background 0.2s ease;
-
   &:hover { background: #313131; }
-
   .title { margin: 0 0 .25rem; font-size: 1rem; color: #f0f0f0; }
   .bugtype-text {
     display: inline-block;
@@ -600,7 +568,6 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-
 :deep(.pagination-container) {
   display: flex;
   column-gap: 10px;
@@ -628,9 +595,8 @@ onMounted(async () => {
 :deep(.back-button),
 :deep(.next-button) { font-size: 0.1rem; }
 
-
 @media (max-width: 720px) {
-  .home-page { --control-h: 36px; }       
+  .home-page { --control-h: 36px; }
 
   .list-header { display: none; }
 
@@ -655,9 +621,10 @@ onMounted(async () => {
 
   :deep(.pagination-container) {
     display: flex;
+    justify-content: center;
     column-gap: 5px;
     padding-top: 1rem;
-    margin-right: 2.5rem;
+    // margin-right: 5rem;
     max-width: 20vh;
     size: 0.1rem;
   }
@@ -676,30 +643,25 @@ onMounted(async () => {
   .search-bar {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-auto-rows: var(--control-h);   
     grid-template-areas:
       "input clear"
-      "select select";
+      "type  type"
+      "sort  sort";
+    grid-auto-rows: var(--control-h);
     gap: 0.5rem;
     margin-bottom: 0.5rem;
     max-width: 100%;
     margin-left: 0;
   }
   .search { grid-area: input; }
-  .clear-btn {
-    grid-area: clear;
-    margin-left: 0;
-    margin-right: .3rem;
-  }
-  .bug-type-select {
-    grid-area: select;
-    width: 48%;
-    margin-left: 0;
-  }
-  .sort-select{
-    grid-area: select;
-    width: 48%;
-    margin-left: 8.5rem;  
-  }
+  .clear-btn { grid-area: clear; margin-left: 0; margin-right: .3rem; }
+  .bug-type-select { grid-area: type; width: 100%; min-width: 0; margin-left: 0; }
+  .sort-select { grid-area: sort; width: 100%; min-width: 0; margin-left: 0; }
 }
+
+// @media (max-width: 380px) {
+//   .search-bar {
+
+//   }
+// }
 </style>
