@@ -648,20 +648,34 @@ onMounted(async () => {
       "type  type"
       "sort  sort";
     grid-auto-rows: var(--control-h);
-    gap: 0.5rem;
+    gap: 0rem;
+    row-gap: 0.5rem;
     margin-bottom: 0.5rem;
     max-width: 100%;
     margin-left: 0;
   }
-  .search { grid-area: input; }
-  .clear-btn { grid-area: clear; margin-left: 0; margin-right: .3rem; }
-  .bug-type-select { grid-area: type; width: 100%; min-width: 0; margin-left: 0; }
-  .sort-select { grid-area: sort; width: 100%; min-width: 0; margin-left: 0; }
+  .search { 
+    grid-area: input;
+   }
+
+  .clear-btn { 
+    grid-area: clear; 
+    margin-left: 0.5rem; 
+    margin-right: 0rem; 
+  }
+
+  .bug-type-select { 
+    grid-area: type; 
+    width: 100%; 
+    min-width: 0; 
+    margin-left: 0; 
+  }
+
+  .sort-select { 
+    grid-area: sort; 
+    width: 100%; 
+    min-width: 0; 
+    margin-left: 0; 
+  }
 }
-
-// @media (max-width: 380px) {
-//   .search-bar {
-
-//   }
-// }
 </style>
