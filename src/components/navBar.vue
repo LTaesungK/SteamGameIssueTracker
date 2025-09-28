@@ -6,10 +6,6 @@
     <strong class="brand">EZReport</strong>
     <div class="spacer" />
     <div v-if="user" class="user">
-      <router-link v-if="!isOnSubmitReport" class="btn steam" to="/submitreport">
-        <span class="material-icons" style="vertical-align:middle; margin-right:.5rem">add_task</span>
-        <span class="text">Create Report</span>
-      </router-link>
       <img :src="user.profile?.photos?.[2]?.value || user.profile?.avatarfull" class="avatar" alt="avatar" />
       <span class="name">{{ user.profile?.displayName || user.profile?.personaname }}</span>
       <button class="btn outline" @click="handleLogout">LOG OUT</button>
