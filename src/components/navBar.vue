@@ -85,12 +85,12 @@ onMounted(async () => {
 .mobile-menu { display: none; background: none; border: none; color: inherit; }
 .mobile-menu .material-icons { font-size: 1.6rem }
 
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
   .brand { font-size: 0.95rem }
   .user .text { display: none }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px) {
   .mobile-menu { display: inline-flex; margin-right: .5rem }
 }
 .nav .brand { margin-left: 8px; }

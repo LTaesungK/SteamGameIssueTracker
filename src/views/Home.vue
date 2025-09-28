@@ -398,7 +398,7 @@ onMounted(async () => {
 
 .search-bar {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1000px;
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
@@ -445,7 +445,7 @@ onMounted(async () => {
 
 .submissions-list {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1000px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
   overflow: visible;

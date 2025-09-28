@@ -158,13 +158,13 @@ const toggleView = () => toggleViewAsUser()
 .admin-settings-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
 .admin-settings-btn:hover .material-icons { color: #991b1b }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px) {
   .icon-sidebar { width: 56px }
   .icon-button { --icon-size: 44px; width: var(--icon-size); height: var(--icon-size); }
   .icon-button .label { display: none }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
   .icon-sidebar {
     transform: translateX(-100%);
     transition: transform 240ms cubic-bezier(.2,.9,.2,1);
@@ -192,7 +192,7 @@ const toggleView = () => toggleViewAsUser()
   .icon-button .label { transition: none !important }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px) {
   .icon-sidebar {
     width: 56px !important;
   }
