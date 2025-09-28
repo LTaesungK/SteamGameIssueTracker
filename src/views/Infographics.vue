@@ -225,14 +225,15 @@ onMounted(async () => {
 }
 
 .menu-item {
+  font-size: 18px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .menu-item label {
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
+  font-size: 20px;
+  // margin-bottom: 0.5rem;
   color: #e0e0e0;
 }
 
