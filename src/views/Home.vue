@@ -605,9 +605,9 @@ onMounted(async () => {
   }
 
   .list-row .col.topic   { flex: 0 0 100%; }  
-  .list-row .col.date    { flex: 1 0 10%; text-align: left;}    
-  .list-row .col.likes   { flex: 1 0 10%; text-align: center; } 
-  .list-row .col.actions { flex: 1 0 10%; text-align: right; } 
+  .list-row .col.date    { flex: 1 0; text-align: left;}    
+  .list-row .col.likes   { flex: 1 0; text-align: center; } 
+  .list-row .col.actions { flex: 1 0; text-align: right; } 
 
   .list-row .col.author  { display: none; }  
 
@@ -658,6 +658,7 @@ onMounted(async () => {
     margin-bottom: 0.5rem;
     max-width: 100%;
     margin-left: 0;
+    margin-bottom: 20px;
   }
   .search { 
     grid-area: input;
