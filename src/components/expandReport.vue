@@ -109,7 +109,7 @@ watch(() => props.report, (r) => {
 const adminTag = computed(() => {
   const a = localAdmin.value
   if (a.fixed) return 'Fixed'
-  if (a.viewed) return 'Viewed by devs'
+  if (a.viewed) return 'Viewed'
   return ''
 })
 const hasAdminTag = computed(() => !!adminTag.value)
@@ -155,11 +155,28 @@ async function setAdminStatus(status) {
   border:1px solid #3a3a3a; border-radius:12px; padding:1.2rem 1.2rem 2.4rem;
   box-shadow:0 12px 40px rgba(0,0,0,.45);
 }
-.cd-title{ margin:0 0 .25rem; font-size:1.2rem; font-weight:700; }
+.cd-title{ 
+  margin:0 0 .25rem;
+  font-size:1.2rem;
+  font-weight:700;
+  line-height:1.25;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%; 
+}
 .cd-meta{
   display:flex; align-items:center; gap:.45rem; opacity:.9; font-size:.9rem; color:#cfcfcf;
   margin-bottom:.75rem;
 }
+
+.cd-meta .name{
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cd-meta .bug{ text-transform:uppercase; opacity:.9; }
 .cd-meta .admin-tag{ opacity:.9; text-transform:none; color:#dcdcdc }
 .cd-meta .bar{ opacity:.6; }
