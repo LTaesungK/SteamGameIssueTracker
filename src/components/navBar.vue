@@ -95,14 +95,16 @@ onMounted(async () => {
 }
 .nav .brand { margin-left: 8px; }
 .brand { font-weight: 800; }
-.spacer { flex: 1; }
+.spacer { flex: 1 1 auto;
+min-width: 0; }
 .user {
   display: flex;
   align-items: center;
   gap: .6rem;
   max-width: min(48vw, 420px);   
   min-width: 0;                 
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
   flex-shrink: 1;
 }
 .avatar { width: 28px; height: 28px; border-radius: 9999px; }
@@ -114,7 +116,7 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
 }
 .logout-btn {
   flex: 0 0 auto;
