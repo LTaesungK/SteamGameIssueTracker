@@ -122,7 +122,7 @@ onMounted(async () => {
   padding: .45rem .8rem;
 }
 
-
+/*
 @media (max-width: 568px) {
   .user { max-width: min(55vw, 340px); }
   .user .name { max-width: 32ch; }
