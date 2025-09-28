@@ -392,10 +392,10 @@ onMounted(async () => {
   padding: 0 .85rem;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;
-  color: #e0e0e0;
+  color: #ffffff;
   outline: none;
 }
-.search::placeholder { color: #9aa0a6; }
+.search::placeholder { color: #e0e0e0; }
 .search:focus { border-color: #646cff; }
 
 .bug-type-select,

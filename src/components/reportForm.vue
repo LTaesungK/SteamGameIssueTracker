@@ -177,9 +177,10 @@ async function handleSubmit(data) {
 .formkit-select {
   width: 100%;
   min-width: 0;
-  font-size: 1.1rem;
+  font-size: 1rem;
   padding: 0.75rem 1rem;
   box-sizing: border-box;
+  line-height: 1.3;
 }
 
 .centered-form .formkit-form .formkit-outer {
@@ -224,7 +225,7 @@ async function handleSubmit(data) {
 .formkit-input,
 .formkit-textarea,
 .formkit-select {
-  color: rgb(255, 255, 255) !important;
+  color: rgb(177, 177, 177) !important;
   background-color: rgb(50, 50, 50);
 }
 

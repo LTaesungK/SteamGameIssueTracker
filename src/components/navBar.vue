@@ -116,7 +116,7 @@ min-width: 0; }
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 .logout-btn {
   flex: 0 0 auto;
