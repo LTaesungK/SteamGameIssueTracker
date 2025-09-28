@@ -538,6 +538,10 @@ onMounted(async () => {
   }
 }
 
+.submissions-list .list-row:last-child {
+  border-bottom: 0;
+}
+
 .col.actions { text-align: right; }
 .col.likes { text-align: right; }
 
