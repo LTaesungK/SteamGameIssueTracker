@@ -14,7 +14,7 @@
       <button
         v-if="q"
         class="clear-btn"
-        @click="q=''; page=1; fetchReports({reports, loading, error, totalItems, q, type, page, limit})"
+        @click="clearSearch"
         aria-label="Clear search"
         title="Clear"
       >
@@ -27,6 +27,15 @@
       @change="onTypeChange"
     >
       <option v-for="bt in bugTypes" :key="bt" :value="bt">{{ bt }}</option>
+    </select>
+
+    <select 
+    v-model="selectedSort" 
+    class="sort-select" 
+    @change="onSortChange"
+    >
+      <option v-for="so in sortOptions" :key="so" :value="so">{{ so }}</option>
+
     </select>
     </div>
 
@@ -157,6 +166,14 @@ import { formatLikes } from '../utility/formatLikes.js'
 
 axios.defaults.withCredentials = true
 
+const doFetch = () =>
+  fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
+
+const clearSearch = () => {
+  q.value = ''
+  page.value = 1
+  doFetch()
+}
 // Auth store
 const { user, setLogin, logout, viewAsUser } = useAuth()
 
@@ -169,7 +186,7 @@ const q = ref('')
 const deleting = ref(new Set())
 const liking = ref(new Set())
 
-// Pagination and filter
+// Pagination and filters
 const totalItems = ref(0)
 const page = ref(1)
 const limit = ref(20)
@@ -177,10 +194,21 @@ const type = ref('')
 const bugTypes = ['ALL', 'AUDIO', 'CRASH', 'GAMEPLAY', 'GRAPHICAL', 'PERFORMANCE', 'OTHER']
 const selectedType = ref('ALL')
 
+const sort = ref('')
+const selectedSort = ref('LATEST')
+const sortOptions = ['LATEST', 'OLDEST', 'MOST LIKED', 'LEAST LIKED']
+
+function onSortChange(){
+  sort.value = selectedSort.value === 'LATEST' ? '' : selectedSort.value
+  page.value = 1
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
+}
+
+
 function onTypeChange() {
   type.value = selectedType.value === 'ALL' ? '' : selectedType.value
   page.value = 1
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 }
 
 // Modal state (details)
@@ -238,12 +266,12 @@ const fetchMe = async () => {
 // Pager click handler from vue-awesome-paginate
 const pageClickHandler = (newPage) => {
   if (newPage && newPage !== page.value) page.value = newPage
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 }
 
 // debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit}), 300) }
+const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort}), 300) }
 
 // ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
@@ -349,7 +377,7 @@ function onAdminUpdated({ id, admin }) {
 
 onMounted(async () => {
   await fetchMe()
-  await fetchReports({reports, loading, error, totalItems, q, type, page, limit})
+  await fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
 })
 </script>
 
@@ -557,7 +585,7 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-.bug-type-select {
+.bug-type-select, .sort-select {
   margin-bottom: .1rem;
   margin-left: 0.5rem;
   padding: .65rem .85rem;
@@ -570,9 +598,8 @@ onMounted(async () => {
   height: 36px;
   cursor: pointer;
 }
-.bug-type-select:hover { border-color: #646cff; }
-.bug
-.bug-type-select option {
+.bug-type-select:hover , .sort-select:hover{ border-color: #646cff; }
+.bug-type-select option , .sort-select option {
   background: #1f1f1f;
   color: #e0e0e0;
 
@@ -721,6 +748,12 @@ onMounted(async () => {
     grid-area: select;
     width: 48%;
     margin-left: 0;
+  }
+
+  .sort-select{
+    grid-area: select;
+    width: 48%;
+    margin-left: 8.5rem;  
   }
 
 }

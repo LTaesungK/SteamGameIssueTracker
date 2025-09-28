@@ -40,7 +40,7 @@ function showPopupMsg(type) {
 
 @media (max-width: 768px) {
     .form-container > * {
-        width: 90%;
+        width: 80%;
         padding-left: 0;
         padding-right: 0;
     }
