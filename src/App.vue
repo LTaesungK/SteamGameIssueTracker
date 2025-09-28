@@ -10,9 +10,8 @@
         <barSide ref="sidebarRef" />
       </aside>
 
-      <main class="main-content">
         <router-view />
-      </main>
+      
     </div>
   </div>
 </template>

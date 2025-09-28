@@ -1,7 +1,5 @@
 <template>
   <main class="home-page">
-
-
     <div class="search-bar">
       <input
         v-model="q"
@@ -18,28 +16,27 @@
         aria-label="Clear search"
         title="Clear"
       >
-
         <span class="material-icons">close</span>
       </button>
+
       <select
-      v-model="selectedType"
-      class="bug-type-select"
-      @change="onTypeChange"
-    >
-      <option v-for="bt in bugTypes" :key="bt" :value="bt">{{ bt }}</option>
-    </select>
+        v-model="selectedType"
+        class="bug-type-select"
+        @change="onTypeChange"
+      >
+        <option v-for="bt in bugTypes" :key="bt" :value="bt">{{ bt }}</option>
+      </select>
 
-    <select 
-    v-model="selectedSort" 
-    class="sort-select" 
-    @change="onSortChange"
-    >
-      <option v-for="so in sortOptions" :key="so" :value="so">{{ so }}</option>
-
-    </select>
+      <select
+        v-model="selectedSort"
+        class="sort-select"
+        @change="onSortChange"
+      >
+        <option v-for="so in sortOptions" :key="so" :value="so">{{ so }}</option>
+      </select>
     </div>
 
-  <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin && !viewAsUser }">
+    <div class="submissions-list" :class="{ 'has-actions': user?.isAdmin && !viewAsUser }">
       <div class="list-header">
         <span class="col topic">Topic</span>
         <span class="col author">Author</span>
@@ -53,27 +50,26 @@
       <div v-else-if="!reports.length" class="list-row"><div>No reports yet.</div></div>
 
       <div
-  v-for="r in reports"
-  :key="r._id"
-  class="list-row"
-  @click="openDetails(r)"
->
-  <div class="col topic">
-    <h3 class="title">{{ r.title }}</h3>
-
-    <div class="type-and-tag">
-      <span class="bugtype-text" :style="{ backgroundColor: getTagColor(r.bugType) }">{{ r.bugType }}</span>
-      <template v-if="r.admin?.fixed || r.admin?.viewed">
-        <span class="sep"> | </span>
-        <span
-          class="admin-tag"
-          :class="{ fixed: r.admin?.fixed, viewed: !r.admin?.fixed && r.admin?.viewed }"
-        >
-          {{ r.admin?.fixed ? 'Fixed' : 'Viewed' }}
-        </span>
-      </template>
-    </div>
-  </div>
+        v-for="r in reports"
+        :key="r._id"
+        class="list-row"
+        @click="openDetails(r)"
+      >
+        <div class="col topic">
+          <h3 class="title">{{ r.title }}</h3>
+          <div class="type-and-tag">
+            <span class="bugtype-text" :style="{ backgroundColor: getTagColor(r.bugType) }">{{ r.bugType }}</span>
+            <template v-if="r.admin?.fixed || r.admin?.viewed">
+              <span class="sep"> | </span>
+              <span
+                class="admin-tag"
+                :class="{ fixed: r.admin?.fixed, viewed: !r.admin?.fixed && r.admin?.viewed }"
+              >
+                {{ r.admin?.fixed ? 'Fixed' : 'Viewed' }}
+              </span>
+            </template>
+          </div>
+        </div>
 
         <div class="col author">{{ r.steam?.displayName || '—' }}</div>
         <div class="col date">{{ formatDate(r.date) }}</div>
@@ -96,36 +92,29 @@
     </div>
 
     <vue-awesome-paginate
-    :total-items="totalItems"
-    :items-per-page="limit"
-    :max-pages-shown="5"
-    v-model="page"
-    :disable-breakpoint-buttons="false"
-    :show-breakpoint-buttons="false"
-    :show-ending-buttons="true"
-    :hide-prev-next-when-ends="false"
-    @click="pageClickHandler"
-  >
-
-  <template #prev-button>
-    <span>
-      <span class ="material-icons">chevron_left </span>
-    </span>
-  </template>
-
-  <template #first-page-button>
-    <span class ="material-icons">first_page </span>
-  </template>
-
-  <template #last-page-button>
-    <span class ="material-icons">last_page </span>
-  </template>
-
-  <template #next-button>
-    <span class ="material-icons">chevron_right </span>
-  </template>
-</vue-awesome-paginate>
-
+      :total-items="totalItems"
+      :items-per-page="limit"
+      :max-pages-shown="5"
+      v-model="page"
+      :disable-breakpoint-buttons="false"
+      :show-breakpoint-buttons="false"
+      :show-ending-buttons="true"
+      :hide-prev-next-when-ends="false"
+      @click="pageClickHandler"
+    >
+      <template #prev-button>
+        <span><span class="material-icons">chevron_left</span></span>
+      </template>
+      <template #first-page-button>
+        <span class="material-icons">first_page</span>
+      </template>
+      <template #last-page-button>
+        <span class="material-icons">last_page</span>
+      </template>
+      <template #next-button>
+        <span class="material-icons">chevron_right</span>
+      </template>
+    </vue-awesome-paginate>
   </main>
 
   <ExpandReport
@@ -135,11 +124,10 @@
     :likeCount="selectedReport?.likeCount"
     :canLike="!!user"
     :isAdmin="!!user?.isAdmin"
-    :viewAsUser="!!viewAsUser" 
+    :viewAsUser="!!viewAsUser"
     @close="showDetails = false; selectedReport = null"
     @toggle-like="(r) => toggleLike(r)"
     @admin-updated="onAdminUpdated"
-    
   />
 
   <ConfirmDelete
@@ -163,7 +151,6 @@ import { fetchReports } from '../utility/fetchReports.js'
 import { useAuth } from '../stores/auth.js'
 import { formatLikes } from '../utility/formatLikes.js'
 
-
 axios.defaults.withCredentials = true
 
 const doFetch = () =>
@@ -174,10 +161,9 @@ const clearSearch = () => {
   page.value = 1
   doFetch()
 }
-// Auth store
+
 const { user, setLogin, logout, viewAsUser } = useAuth()
 
-// ===== State =====
 const reports = ref([])
 const loading = ref(false)
 const error = ref('')
@@ -186,7 +172,6 @@ const q = ref('')
 const deleting = ref(new Set())
 const liking = ref(new Set())
 
-// Pagination and filters
 const totalItems = ref(0)
 const page = ref(1)
 const limit = ref(20)
@@ -198,42 +183,35 @@ const sort = ref('')
 const selectedSort = ref('LATEST')
 const sortOptions = ['LATEST', 'OLDEST', 'MOST LIKED', 'LEAST LIKED']
 
-function onSortChange(){
+function onSortChange() {
   sort.value = selectedSort.value === 'LATEST' ? '' : selectedSort.value
   page.value = 1
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
+  fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
-
 
 function onTypeChange() {
   type.value = selectedType.value === 'ALL' ? '' : selectedType.value
   page.value = 1
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
+  fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
 
-// Modal state (details)
 const showDetails = ref(false)
 const selectedReport = ref(null)
 
-// Modal state (delete)
 const showConfirm = ref(false)
 const reportToDelete = ref(null)
 
-// ===== Utils =====
 const formatDate = d => (d ? new Date(d).toLocaleDateString() : '')
 
-// Open details
 function openDetails(r) {
   selectedReport.value = r
   showDetails.value = true
 }
 
-// ===== Auth (/me) =====
 const fetchMe = async () => {
   loadingUser.value = true
   try {
     const { data } = await axios.get('/me')
-    // persist in store so other views reuse it
     setLogin(data?.user?.steamId, data?.user?.profile, data?.user?.isAdmin === true)
   } catch (e) {
     if (e?.response?.status === 401) {
@@ -244,36 +222,37 @@ const fetchMe = async () => {
   }
 }
 
-  const getTagColor = (bugType) => {
+const getTagColor = (bugType) => {
   switch (bugType?.toLowerCase()) {
     case 'audio':
-      return '#5865f233'; // dark blue 
+      return '#5865f233'
     case 'crash':
-      return '#ed424533'; // dark blood red 
+      return '#ed424533'
     case 'gameplay':
-      return '#00adef33'; // light grey blue 
+      return '#00adef33'
     case 'graphical':
-      return '#fee75c33'; // yellow/gold
+      return '#fee75c33'
     case 'performance':
-      return '#57f28733'; // dark green
+      return '#57f28733'
     case 'other':
-      return '#4b5563'; // gray
+      return '#4b5563'
     default:
-      return '#eb459e33'; // pink?
+      return '#eb459e33'
   }
 }
 
-// Pager click handler from vue-awesome-paginate
 const pageClickHandler = (newPage) => {
   if (newPage && newPage !== page.value) page.value = newPage
-  fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
+  fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 }
 
-// debounce fetch while typing (also reset to page 1)
 let t
-const debouncedFetch = () => { clearTimeout(t); page.value = 1; t = setTimeout(() => fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort}), 300) }
+const debouncedFetch = () => {
+  clearTimeout(t)
+  page.value = 1
+  t = setTimeout(() => fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort }), 300)
+}
 
-// ===== Delete flow (with modal) =====
 const onClickDelete = (r) => {
   reportToDelete.value = r
   showConfirm.value = true
@@ -298,17 +277,13 @@ const deleteReport = async (id) => {
     alert('Only admins can delete reports.')
     return
   }
-
-  // optimistic remove
   deleting.value.add(id)
   const prev = reports.value
   reports.value = prev.filter(r => r._id !== id)
-
   try {
     const res = await axios.delete(`/api/reports/${id}`)
     if (!res.data?.ok) throw new Error(res.data?.error || 'Unknown delete error')
   } catch (e) {
-    // rollback if it failed
     reports.value = prev
     const status = e?.response?.status
     const msg = e?.response?.data?.error || e.message || 'Failed to delete report.'
@@ -325,7 +300,6 @@ const toggleLike = async (report) => {
     alert('Please log in to like reports.')
     return
   }
-
   const id = report._id
   liking.value.add(id)
   const prevReports = reports.value.map(r => ({ ...r }))
@@ -336,17 +310,15 @@ const toggleLike = async (report) => {
     const count = (r.likeCount || 0) + (liked ? 1 : -1)
     return { ...r, liked, likeCount: Math.max(0, count) }
   })
-
   if (selectedReport.value && selectedReport.value._id === id) {
     const cur = selectedReport.value
     const liked = !cur.liked
     const count = (cur.likeCount || 0) + (liked ? 1 : -1)
     selectedReport.value = { ...cur, liked, likeCount: Math.max(0, count) }
   }
-
   try {
-  const url = `/api/reports/${encodeURIComponent(id)}/like`
-  const res = await axios.post(url)
+    const url = `/api/reports/${encodeURIComponent(id)}/like`
+    const res = await axios.post(url)
     if (!res.data?.ok) throw new Error(res.data?.error || 'Like failed')
     const { liked, count } = res.data
     reports.value = reports.value.map(r => r._id === id ? { ...r, liked, likeCount: count } : r)
@@ -377,10 +349,9 @@ function onAdminUpdated({ id, admin }) {
 
 onMounted(async () => {
   await fetchMe()
-  await fetchReports({reports, loading, error, totalItems, q, type, page, limit, sort})
+  await fetchReports({ reports, loading, error, totalItems, q, type, page, limit, sort })
 })
 </script>
-
 
 <style lang="scss" scoped>
 .home-page {
@@ -391,77 +362,105 @@ onMounted(async () => {
   padding: 2rem;
   background: #242424;
   color: #e0e0e0;
-
+  --control-h: 40px;
   h1 { font-size: 2.2rem; margin-bottom: .5rem; }
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
 
 .search-bar {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1000px;
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
   gap: 0.5rem;
 }
+
+.search,
+.bug-type-select,
+.sort-select,
+.clear-btn {
+  height: var(--control-h);
+  line-height: calc(var(--control-h) - 2px);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
 .search {
   flex: 1;
-  padding: .65rem .85rem;
-  border-radius: 10px;
+  padding: 0 .85rem;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;
   color: #e0e0e0;
   outline: none;
 }
-
-.sep { color: #cfcfcf; opacity: .7; }
-.admin-tag { font-weight: 500; }
-.admin-tag.fixed { color: #c9ccca; }
-.admin-tag.viewed { color: #c9ccca; }
-
-
-.like-symbol { font-size: 16px; vertical-align: middle; margin-left: .5rem; color: #cfcfcf; opacity: 0.9; }
-.like-symbol.liked { color: #646cff; opacity: 1; }
 .search::placeholder { color: #9aa0a6; }
 .search:focus { border-color: #646cff; }
 
+.bug-type-select,
+.sort-select {
+  padding: 0 2.2rem 0 .85rem;
+  border: 1px solid #3a3a3a;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  outline: none;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(transparent, transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23e0e0e0'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .7rem center;
+  background-size: 16px 16px;
+}
+.bug-type-select:hover, .sort-select:hover { border-color: #646cff; }
+.bug-type-select option, .sort-select option { background: #1f1f1f; color: #e0e0e0; }
+
 .clear-btn {
-  margin-left: .5rem;
+  width: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: .5rem;
   border: 1px solid #3a3a3a;
   background: #2b2b2b;
   color: #e0e0e0;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
-.clear-btn:hover { background:#313131; }
+.clear-btn:hover { background: #313131; }
+.clear-btn .material-icons,
 .clear-btn .material-symbols-outlined { font-size: 22px; line-height: 1; }
+
+.sep { color: #cfcfcf; opacity: .7; }
+.admin-tag { font-weight: 500; }
+.admin-tag.fixed { color: #c9ccca; }
+.admin-tag.viewed { color: #c9ccca; }
 
 .submissions-list {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1000px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
   overflow: visible;
   background: #2b2b2b;
-
   max-height: none;
   overflow-y: visible;
   overflow-x: hidden;
   overscroll-behavior: contain;
 }
+
 .list-header{
   position: sticky;
   top: 0;
   z-index: 2;
   padding: 0.9rem 1rem;
-  background: #1f1f1f;        
+  background: #1f1f1f;
   border-bottom: 1px solid #3a3a3a;
   font-weight: 600;
   color: #d7d7d7;
@@ -475,18 +474,14 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.list-row .col.author{
-  min-width: 0;
-}
-.list-row .author{
+.list-row .col.author { min-width: 0; }
+.list-row .author {
   display: block;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-
 
 .list-header,
 .list-row {
@@ -495,9 +490,8 @@ onMounted(async () => {
   align-items: center;
   grid-template-columns: 1.6fr .6fr .4fr .32fr;
 }
-.author, .date { 
-  text-align: center; 
-}
+.author, .date { text-align: center; }
+
 .has-actions .list-header,
 .has-actions .list-row {
   grid-template-columns: 1.2fr .6fr .4fr .32fr .3fr;
@@ -521,21 +515,14 @@ onMounted(async () => {
   border-bottom: 1px solid #3a3a3a;
   font-weight: 600;
   color: #d7d7d7;
-
-  .col {
-    text-transform: uppercase;
-    font-size: .82rem;
-    letter-spacing: .03em;
-  }
+  .col { text-transform: uppercase; font-size: .82rem; letter-spacing: .03em; }
 }
 
 .list-row {
   padding: 1rem;
   border-bottom: 1px solid #3a3a3a;
   transition: background 0.2s ease;
-
   &:hover { background: #313131; }
-
   .title { margin: 0 0 .25rem; font-size: 1rem; color: #f0f0f0; }
   .bugtype-text {
     display: inline-block;
@@ -552,7 +539,6 @@ onMounted(async () => {
 }
 
 .col.actions { text-align: right; }
-
 .col.likes { text-align: right; }
 
 .like-symbol { font-size: 18px; vertical-align: middle; margin-right: .4rem; color: #cfcfcf; }
@@ -569,10 +555,7 @@ onMounted(async () => {
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
-.btn-danger:hover {
-  background: #b91c1c;
-  border-color: #991b1b;
-}
+.btn-danger:hover { background: #b91c1c; border-color: #991b1b; }
 
 .like-wrap { display: inline-flex; align-items: center; gap: 0.45rem; }
 .btn-like {
@@ -585,95 +568,48 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-.bug-type-select, .sort-select {
-  margin-bottom: .1rem;
-  margin-left: 0.5rem;
-  padding: .65rem .85rem;
-  border-radius: 10px;
-  border: 1px solid #3a3a3a;
-  background: #1f1f1f;
-  color: #e0e0e0;
-  outline: none;
-  font-weight: 500;
-  height: 36px;
-  cursor: pointer;
-}
-.bug-type-select:hover , .sort-select:hover{ border-color: #646cff; }
-.bug-type-select option , .sort-select option {
-  background: #1f1f1f;
-  color: #e0e0e0;
-
-}
-
 :deep(.pagination-container) {
-    display: flex;
-    column-gap: 10px;
-    padding-top: 1.5rem;
-  }
-
-  :deep(.paginate-buttons) {
-    height: 30px;
-    width: 30px;
-    border-radius: 10px;
-    cursor: pointer;
-    background-color: #3a3a3a;
-    border: 0px solid #3a3a3a;
-    color: #e0e0e0;
-    font-weight: 600;
-  }
-
-  :deep(.paginate-buttons:hover) {
-    background-color: #646cff;
-  }
-
-  :deep(.active-page) {
-    background-color: #3a3a3a;
-    border: 2px solid #646cff;
-    color: white;
-  }
-
-  :deep(.active-page:hover) {
-    background-color: #646cff;
-  }
-
-  :deep(.first-page-button) {
-    font-size: 0.2rem;
-  }
-
-  :deep(.last-page-button) {
-    font-size: 0.2rem;
-  }
-
-  :deep(.back-button) {
-    font-size: 0.1rem;
-  }
-
-  :deep(.next-button) {
-    font-size: 0.1rem;
-  }
+  display: flex;
+  column-gap: 10px;
+  padding-top: 1.5rem;
+}
+:deep(.paginate-buttons) {
+  height: 30px;
+  width: 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #3a3a3a;
+  border: 0px solid #3a3a3a;
+  color: #e0e0e0;
+  font-weight: 600;
+}
+:deep(.paginate-buttons:hover) { background-color: #646cff; }
+:deep(.active-page) {
+  background-color: #3a3a3a;
+  border: 2px solid #646cff;
+  color: white;
+}
+:deep(.active-page:hover) { background-color: #646cff; }
+:deep(.first-page-button),
+:deep(.last-page-button) { font-size: 0.2rem; }
+:deep(.back-button),
+:deep(.next-button) { font-size: 0.1rem; }
 
 @media (max-width: 720px) {
+  .home-page { --control-h: 36px; }
+
   .list-header { display: none; }
 
   .list-row .col.author,
   .list-row .col.date,
-  .list-row .col.likes {
-    display: none;
-  }
+  .list-row .col.likes { display: none; }
 
-  .has-actions .list-row {
-    grid-template-columns: 1fr .3fr;
-  }
-
+  .has-actions .list-row { grid-template-columns: 1fr .3fr; }
   .list-row {
     grid-template-columns: 1fr;
     &:hover { background: #313131; }
     .col { margin-bottom: .25rem; }
-
-    .col.actions {  
-      text-align: left;
-      margin-top: .25rem; 
-    }
+    .col.actions { text-align: left; margin-top: .25rem; }
   }
 
   .submissions-list {
@@ -685,13 +621,13 @@ onMounted(async () => {
 
   :deep(.pagination-container) {
     display: flex;
+    justify-content: center;
     column-gap: 5px;
     padding-top: 1rem;
-    margin-right: 2.5rem;
+    // margin-right: 5rem;
     max-width: 20vh;
     size: 0.1rem;
   }
-
   :deep(.paginate-buttons) {
     height: 25px;
     width: 25px;
@@ -704,58 +640,42 @@ onMounted(async () => {
     font-size: 0.7rem;
   }
 
-  :deep(.first-page-button) {
-    font-size: 0.2rem;
-  }
-
-  :deep(.last-page-button) {
-    font-size: 0.2rem;
-  }
-  
-  :deep(.paginate-buttons:hover) {
-    background-color: #646cff;
-  }
-
-  :deep(.active-page) {
-    background-color: #3a3a3a;
-    border: 2px solid #646cff;
-    color: white;
-  }
-
-  :deep(.active-page:hover) {
-    background-color: #646cff;
-  }
-  
   .search-bar {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-auto-rows: 36px;
     grid-template-areas:
       "input clear"
-      "select select";
-    gap: 0.5rem;
+      "type  type"
+      "sort  sort";
+    grid-auto-rows: var(--control-h);
+    gap: 0rem;
+    row-gap: 0.5rem;
     margin-bottom: 0.5rem;
     max-width: 100%;
     margin-left: 0;
   }
-  .search { grid-area: input; }
+  .search { 
+    grid-area: input;
+   }
+
   .clear-btn { 
     grid-area: clear; 
-    margin-left: 0;
-    margin-right: .3rem; 
-  }
-  .bug-type-select {
-    grid-area: select;
-    width: 48%;
-    margin-left: 0;
+    margin-left: 0.5rem; 
+    margin-right: 0rem; 
   }
 
-  .sort-select{
-    grid-area: select;
-    width: 48%;
-    margin-left: 8.5rem;  
+  .bug-type-select { 
+    grid-area: type; 
+    width: 100%; 
+    min-width: 0; 
+    margin-left: 0; 
   }
 
+  .sort-select { 
+    grid-area: sort; 
+    width: 100%; 
+    min-width: 0; 
+    margin-left: 0; 
+  }
 }
-
 </style>
