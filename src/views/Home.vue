@@ -605,9 +605,9 @@ onMounted(async () => {
   }
 
   .list-row .col.topic   { flex: 0 0 100%; }  
-  .list-row .col.date    { flex: 1 0 20%; text-align: left;}    
-  .list-row .col.likes   { flex: 1 0 20%; text-align: left; } 
-  .list-row .col.actions { flex: 1 0 20%; text-align: right; } 
+  .list-row .col.date    { flex: 1 0 10%; text-align: left;}    
+  .list-row .col.likes   { flex: 1 0 10%; text-align: center; } 
+  .list-row .col.actions { flex: 1 0 10%; text-align: right; } 
 
   .list-row .col.author  { display: none; }  
 
