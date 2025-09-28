@@ -253,7 +253,7 @@ onMounted(async () => {
 
 .chart-wrapper {
   width: 100%;
-  max-width: 1100px;
+  max-width: 800px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
   overflow: hidden;
