@@ -36,7 +36,7 @@ export const createPieChart = (dataset) => {
                 pdf: true,
                 csv: true,
                 img: true,
-                table: true,
+                table: false,
                 labels: true,
                 fullscreen: true,
                 sort: false,
@@ -115,7 +115,7 @@ export const createPieChart = (dataset) => {
                     left: 0
                 },
                 width: 512,
-                height: 360,
+                height: 300,
                 layout: {
                     curvedMarkers: false,
                     labels: {
@@ -206,15 +206,15 @@ export const createPieChart = (dataset) => {
                 },
                 legend: {
                     show: true,
-                    bold: false,
+                    bold: true,
                     backgroundColor: '#242424ff',
                     color: '#e0e0e0ff',
-                    fontSize: 16,
+                    fontSize: 14,
                     roundingValue: 0,
                     roundingPercentage: 0,
                     showPercentage: true,
                     showValue: true,
-                    position: 'bottom'
+                    position: 'top'
                 },
                 tooltip: {
                     show: true,

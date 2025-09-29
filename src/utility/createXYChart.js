@@ -21,7 +21,7 @@ export const createXYChart = (dataset) => {
             fontFamily: 'inherit',
             backgroundColor: '#242424',
             color: '#e0e0e0ff',
-            height: 600,
+            height: 800,
             width: 1000,
             annotations: [
                 {
@@ -247,7 +247,7 @@ export const createXYChart = (dataset) => {
                 offsetY: 0
             },
             labels: {
-                fontSize: 16,
+                fontSize: 22,
                 prefix: '',
                 suffix: ''
             },
@@ -283,7 +283,7 @@ export const createXYChart = (dataset) => {
             },
             userOptions: {
                 show: true,
-                showOnChartHover: false,
+                showOnChartHover: true,
                 keepStateOnChartLeave: true,
                 position: 'left',
                 buttons: {
@@ -376,7 +376,7 @@ export const createXYChart = (dataset) => {
             dot: {
                 hideAboveMaxSerieLength: 62,
                 useSerieColor: false,
-                fill: '#FFFFFF',
+                fill: '#000000',
                 strokeWidth: 2
             },
             labels: {
@@ -442,7 +442,7 @@ export const createXYChart = (dataset) => {
             useDefaultTimeFormat: true,
             timeFormat: 'yyyy-MM-dd HH:mm:ss'
         },
-        showTable: false
+        showTable: true
     });
     return { config, dataset };
 };

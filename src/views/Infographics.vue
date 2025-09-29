@@ -1,30 +1,16 @@
 <template>
   <main class="infographics-page">
     <h1>INFOGRAPHICS DASHBOARD</h1>
-    <div class="menu-wrapper">
-      <div class="menu-options">
-        <div class="menu-item">
-          <label for="chart-select">Choose Chart Type:</label>
-          <select id="chart-select" v-model="selectedChart">
-            <option value="pie">Report Type Distribution</option>
-            <option value="stack">Total Reports Over Time</option>
-          </select>
-        </div>
-        <div class="menu-item">
-          <label for="year-select">Filter by Year:</label>
-          <select id="year-select" v-model="selectedYear">
+
+    <div class="one-in-line-charts-container">
+      <div class="expanded-chart-wrapper">
+        <div class="altered-chart-header">
+          <label for="month-select">Reports Trend Over Time: </label>
+          <select id="month-select" v-model="selectedYear">
             <option v-for="year in availableYears" :key="year" :value="year">
               {{ year }}
             </option>
           </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="one-in-line-charts-container">
-      <div class="expanded-chart-wrapper">
-        <div class="chart-header">
-          <h1>Reports Trend Over Time</h1>
         </div>
         <div v-if="loading">
           <p>Preparing report... </p>
@@ -32,7 +18,9 @@
         <div v-else>
           <div class="double-chart-wrapper">
             <VueUiXy :config="configXY" :dataset="datasetXY" />
-            <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+            <div class="two-in-line-charts-container">
+              <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+            </div>
           </div>
         </div>
       </div>
@@ -41,7 +29,7 @@
     <div class="two-in-line-charts-container">
       <div class="chart-wrapper">
         <div class="chart-header">
-          <h1>Report Type Distribution</h1>
+          <h1>Report Type Distribution ({{ selectedYear }})</h1>
         </div>
         <div v-if="loading">
           <p>Preparing report... </p>
@@ -53,16 +41,43 @@
 
       <div class="chart-wrapper">
         <div class="chart-header">
-          <h1>Total Reports Over Time [Stack]</h1>
+          <label for="month-select">Bug Type Count ({{ selectedYear }}): </label>
+          <select id="month-select" v-model="selectedMonth">
+            <option value="All Months">All Months</option>
+            <option v-for="(month, index) in availableMonths" :key="index" :value="index">
+              {{ month }}
+            </option>
+          </select>
         </div>
         <div v-if="loading">
           <p>Preparing report... </p>
         </div>
         <div v-else>
-          <VueUiStackbar :config="configStack" :dataset="datasetStack" />
+          <VueUiHorizontalBar :config="configHoriBar" :dataset="datasetHoriBar" />
         </div>
       </div>
     </div>
+
+    <div class="one-in-line-charts-container">
+      <div class="expanded-chart-wrapper">
+        <div class="altered-chart-header">
+          <label for="month-select">Report Frequency Heatmap: </label>
+          <select id="month-select" v-model="selectedYearExcludeAllTime">
+            <option v-for="year in availableYearsExcludeAllTime" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+        <div v-if="loading">
+          <p>Preparing report... </p>
+        </div>
+        <div v-else>
+          <VueUiHeatmap :config="configHeatmap" :dataset="datasetHeatmap" />
+          <p>Note: {{ selectedYearExcludeAllTime }} begins on a {{ firstDay }}</p>
+        </div>
+      </div>
+    </div>
+
   </main>
 </template>
   
@@ -72,7 +87,9 @@ import { fetchAllReports } from '../utility/fetchAllReports.js'
 import { createPieChart } from '../utility/createPieChart.js'
 import { createStackChart } from '../utility/createStackChart.js'
 import { createXYChart } from '../utility/createXYChart.js'
-import { VueUiDonut, VueUiStackbar, VueUiXy } from 'vue-data-ui'
+import { createHoriBarChart } from '../utility/createHoriBarChart.js'
+import { createHeatmapChart } from '../utility/createHeatmap.js'
+import { VueUiDonut, VueUiHorizontalBar, VueUiStackbar, VueUiXy, VueUiHeatmap } from 'vue-data-ui'
 import 'vue-data-ui/style.css'
 
 const reports = ref([])
@@ -80,6 +97,21 @@ const loading = ref(false)
 const error = ref('')
 const q = ref('')
 const type = ref('')
+
+const selectedMonth = ref('All Months');
+
+const firstDay = computed(() => {
+  const year = selectedYearExcludeAllTime.value !== 'All Time' ? selectedYearExcludeAllTime.value : new Date().getFullYear();
+  const startOfYear = new Date(year, 0, 1);
+  return dayNames[startOfYear.getDay()];
+});
+
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+const availableMonths = ref([
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]);
 
 const colours = {
     AUDIO: '#5865f2', // Dark blue
@@ -122,6 +154,34 @@ const generateDatasetPie = () => {
     }
   })
 }
+
+const datasetHoriBar = computed(() => generateDatasetHoriBar())
+
+const generateDatasetHoriBar = () => {
+  const filteredReports = reports.value.filter((report) => {
+    const year = new Date(report.date).getFullYear();
+    const month = new Date(report.date).getMonth();
+    return (
+      (selectedYear.value === 'All Time' || year === selectedYear.value) &&
+      (selectedMonth.value === 'All Months' || month === selectedMonth.value)
+    );
+  });
+
+  const counts = {};
+  filteredReports.forEach((report) => {
+    const bugType = report.bugType || 'UNKNOWN';
+    counts[bugType] = (counts[bugType] || 0) + 1;
+  });
+
+  return Object.entries(counts).map(([name, count]) => {
+    const color = colours[name] || '#eb459e33';
+    return {
+      name,
+      value: [count],
+      color,
+    };
+  });
+};
 
 const datasetStack = computed(() => generateDatasetStack())
 
@@ -188,15 +248,63 @@ const generateDatasetXY = () => {
     }
   })
 }
+const datasetHeatmap = computed(() => generateDatasetHeatmap())
+
+const generateDatasetHeatmap = () => {
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+
+  const year = selectedYearExcludeAllTime.value !== 'All Time' ? selectedYearExcludeAllTime.value : new Date().getFullYear()
+  const startOfYear = new Date(year, 0, 1)
+  const endOfYear = new Date(year, 11, 31)
+
+  const totalDays = Math.floor((endOfYear - startOfYear) / 86400000) + 1
+  const totalWeeks = Math.ceil((totalDays + startOfYear.getDay()) / 7)
+
+  const countsByDay = {}
+  dayNames.forEach(day => {
+    countsByDay[day] = new Array(totalWeeks).fill(0)
+  })
+
+  reports.value.forEach((report) => {
+    const date = new Date(report.date)
+    const yr = date.getFullYear()
+
+    if (selectedYearExcludeAllTime.value === 'All Time' || yr === selectedYearExcludeAllTime.value) {
+      const weekIndex = getWeekOfYearDynamic(date, startOfYear)
+      const day = dayNames[date.getDay()]
+      if (weekIndex >= 0 && weekIndex < totalWeeks) {
+        countsByDay[day][weekIndex]++
+      }
+    }
+  })
+
+  const dataset = Object.entries(countsByDay).map(([name, values]) => {
+    return { name, values }
+  })
+
+  return dataset
+}
+
+function getWeekOfYearDynamic(date, startOfYear) {
+  const dayMs = 86400000
+  const daysSinceStart = Math.floor((date - startOfYear) / dayMs)
+  const offset = startOfYear.getDay()
+  return Math.floor((daysSinceStart + offset) / 7)
+}
+
 
 
 const selectedChart = ref('pie')
 const selectedYear = ref(new Date().getFullYear())
+const selectedYearExcludeAllTime = ref(new Date().getFullYear())
 const availableYears = ref([])
+const availableYearsExcludeAllTime = ref([])
 
 const { config: configPie } = createPieChart(datasetPie)
 const { config: configStack } = createStackChart(datasetStack)
 const { config: configXY } = createXYChart(datasetXY)
+const { config: configHoriBar } = createHoriBarChart(datasetHoriBar)
+const {config: configHeatmap} = createHeatmapChart(datasetHeatmap)
 
 const chartTitle = computed(() => {
   return selectedChart.value === 'pie' ? 'Report Type Distribution' : 'Total Reports Over Time'
@@ -217,9 +325,9 @@ onMounted(async () => {
   })
   
   availableYears.value = ['All Time', ...Array.from(yearsSet).sort((a, b) => b - a)]
-  console.log('Reports Count by Year:', reportsByYear)
-  console.log('Available Years:', availableYears.value)
-  console.log('Reports:', reports.value)})
+  availableYearsExcludeAllTime.value = [...Array.from(yearsSet).sort((a, b) => b - a)]
+  
+})
 </script>
 
 <style lang="scss" scoped>
@@ -317,6 +425,7 @@ onMounted(async () => {
   justify-content: center;
   gap: 2rem;
   width: 100%;
+  margin-bottom: 2rem; 
 }
 
 .one-in-line-charts-container {
@@ -326,6 +435,7 @@ onMounted(async () => {
   gap: 2rem;
   width: 100%;
   margin-bottom: 2rem; 
+
 }
 
 .chart-wrapper {
@@ -344,6 +454,15 @@ onMounted(async () => {
   border-radius: 12px;
   overflow: hidden;
   background: #242424;
+}
+
+.expanded-chart-wrapper p {
+  text-align: right;
+  margin: 0.5rem 0;
+  color: #e0e0e0; 
+  font-size: 1rem;
+  line-height: 1.5; 
+  padding-right: 0.5rem;
 }
 
 .double-chart-wrapper {
@@ -376,9 +495,52 @@ onMounted(async () => {
   text-align: center;
 }
 
-.chart-header h1 {
+.chart-header h1, label {
   font-size: 1.5rem;
   margin: 0;
   text-transform: capitalize;
+}
+
+.chart-header select {
+  height: 30px;
+  width: 140px;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #1f1f1f;
+  border: 0px solid #3a3a3a;
+  color: #e0e0e0;
+  font-weight: 600;
+  font-size: 1.5rem;
+  text-transform: capitalize;
+  font-style: italic;
+}
+
+.altered-chart-header {
+  background: #1f1f1f;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #3a3a3a;
+  font-weight: 600;
+  color: #d7d7d7;
+  text-align: center;
+}
+
+.altered-chart-header h1, label {
+  font-size: 1.5rem;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.altered-chart-header select {
+  height: 30px;
+  width: 110px;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #1f1f1f;
+  border: 0px solid #3a3a3a;
+  color: #e0e0e0;
+  font-weight: 600;
+  font-size: 1.5rem;
+  text-transform: capitalize;
+  font-style: italic;
 }
 </style>
