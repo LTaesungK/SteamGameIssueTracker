@@ -4,6 +4,9 @@ const passport = require("passport");
 const SteamStrategy = require("passport-steam").Strategy;
 const cors = require("cors");
 const { MongoClient, ObjectId } = require("mongodb");
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
@@ -43,6 +46,42 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
+
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
+app.use('/uploads', express.static(uploadsDir));
+
+const settingsFile = path.join(__dirname, 'settings.json');
+function readSettings() {
+  try {
+    const raw = fs.readFileSync(settingsFile, 'utf8');
+    const parsed = JSON.parse(raw);
+    const bar = parsed.barColor || parsed.navBarColor || parsed.sidebarColor || '#333333';
+  return { ...parsed, barColor: bar, barOpacity: typeof parsed.barOpacity === 'number' ? parsed.barOpacity : 1 };
+  } catch (e) {
+    return { siteName: 'EZReport', aboutText: 'Stuff about us', barColor: '#333333', backgroundImage: '', steamGameUrl: '' };
+  }
+}
+function writeSettings(s) {
+  const bar = s.barColor || s.navBarColor || s.sidebarColor || '#333333';
+  const out = { siteName: s.siteName, aboutText: s.aboutText, barColor: bar, navBarColor: bar, sidebarColor: bar, backgroundImage: s.backgroundImage || '', steamGameUrl: s.steamGameUrl || '', barOpacity: (typeof s.barOpacity === 'number' ? Math.min(1, Math.max(0, s.barOpacity)) : 1) };
+  fs.writeFileSync(settingsFile, JSON.stringify(out, null, 2), 'utf8');
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, uploadsDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, 'background' + ext);
+    }
+  }),
+  fileFilter: (_req, file, cb) => {
+    const ok = /\.(png|jpe?g|gif|webp)$/i.test(file.originalname);
+    cb(ok ? null : new Error('Invalid file type'), ok);
+  },
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
 
 // --- Admin guard middleware ---
 async function requireAdmin(req, res, next) {
@@ -130,6 +169,32 @@ app.get("/me", (req, res) => {
 });
 
 //Logout and clear session
+app.post("/api/reports/:id/admin-status", requireAdmin, async (req, res) => {
+  const { id } = req.params
+  const status = String(req.body?.status || '').toLowerCase()
+  if (!['none', 'viewed', 'fixed'].includes(status)) {
+    return res.status(400).json({ ok: false, error: "Invalid status" })
+  }
+  
+  try {
+    const or = [{ _id: id }]
+    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) })
+    const report = await db.collection("reports").findOne({ $or: or })
+    if (!report) return res.status(404).json({ ok: false, error: "Not found" })
+  
+    const update =
+      status === 'none'   ? { "admin.viewed": false, "admin.fixed": false } :
+      status === 'viewed' ? { "admin.viewed": true,  "admin.fixed": false } :
+                            { "admin.viewed": true,  "admin.fixed": true }
+  
+    await db.collection("reports").updateOne({ _id: report._id }, { $set: update })
+    return res.json({ ok: true, admin: { viewed: update["admin.viewed"], fixed: update["admin.fixed"] } })
+  } catch (e) {
+    console.error("POST /api/reports/:id/admin-status error:", e)
+    return res.status(500).json({ ok: false, error: "Server error" })
+  }
+});
+
 app.post("/logout", (req, res) => {
   req.logout?.(() => {
     req.session?.destroy?.(() => res.json({ ok: true }));
@@ -220,7 +285,6 @@ app.get("/api/reports", async (req, res) => {
       items = items.map(it => ({ ...it, liked: false, likeCount: it.likeCount || 0 }));
     }
 
-    
     const total = await db.collection("reports").countDocuments(filter);
     res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
   } catch (e) {
@@ -255,17 +319,14 @@ app.post("/api/reports/:id/like", async (req, res) => {
     const steamId = req.user?.steamId;
     if (!steamId) return res.status(401).json({ ok: false, error: "Unauthorized" });
 
-  const { id } = req.params;
-  const or = [{ _id: id }];
-  if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
+    const { id } = req.params;
+    const or = [{ _id: id }];
+    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
 
     const report = await db.collection("reports").findOne({ $or: or });
-    if (!report) {
-      return res.status(404).json({ ok: false, error: "Report not found" });
-    }
+    if (!report) return res.status(404).json({ ok: false, error: "Report not found" });
 
     const reportId = report._id.toString();
-
     const existing = await db.collection("report_likes").findOne({ steamId, reportId });
     if (existing) {
       await db.collection("report_likes").deleteOne({ _id: existing._id });
@@ -310,6 +371,51 @@ app.post("/api/reports/:id/admin-status", requireAdmin, async (req, res) => {
   }
 });
 
+// Settings endpoints
+app.get('/api/settings', (req, res) => {
+  const s = readSettings();
+  res.json({ ok: true, settings: s });
+});
+
+app.post('/api/settings', requireAdmin, (req, res) => {
+  const incoming = req.body || {};
+  const current = readSettings();
+  const colorCandidate = incoming.barColor || incoming.navBarColor || incoming.sidebarColor || current.barColor || current.navBarColor || current.sidebarColor;
+  const validHex = c => /^#?[0-9a-f]{3,8}$/i.test(c || '');
+  const normColor = validHex(colorCandidate) ? (colorCandidate.startsWith('#') ? colorCandidate : '#' + colorCandidate) : current.barColor;
+  let bg;
+  if (Object.prototype.hasOwnProperty.call(incoming, 'backgroundImage')) {
+    const val = String(incoming.backgroundImage || '').trim();
+    bg = val;
+  } else {
+    bg = current.backgroundImage || '';
+  }
+
+  const updated = {
+    siteName: String(incoming.siteName || current.siteName || 'EZReport').slice(0, 60),
+    aboutText: String(incoming.aboutText || current.aboutText || '').slice(0, 5000),
+    barColor: normColor,
+    backgroundImage: bg,
+    steamGameUrl: String(incoming.steamGameUrl || current.steamGameUrl || '').slice(0, 300),
+    barOpacity: (() => { const v = parseFloat(incoming.barOpacity); return isFinite(v) ? Math.min(1, Math.max(0, v)) : (current.barOpacity ?? 1) })()
+  };
+  writeSettings(updated);
+  res.json({ ok: true, settings: readSettings() });
+});
+
+app.post('/api/settings/background', requireAdmin, (req, res) => {
+  upload.single('background')(req, res, function(err) {
+    if (err) {
+      return res.status(400).json({ ok: false, error: err.message || 'Upload failed' });
+    }
+    if (!req.file) return res.status(400).json({ ok: false, error: 'No file uploaded' });
+    const current = readSettings();
+    const relPath = '/uploads/' + req.file.filename;
+    current.backgroundImage = relPath;
+    writeSettings(current);
+    res.json({ ok: true, settings: current });
+  });
+});
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });

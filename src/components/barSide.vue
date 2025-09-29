@@ -4,7 +4,7 @@
   </teleport>
 
   <teleport to="body">
-    <aside :class="['icon-sidebar', { open: isOpen }]" role="navigation" aria-label="Main">
+  <aside :class="['icon-sidebar', { open: isOpen }]" role="navigation" aria-label="Main">
       <nav class="menu">
       <router-link class="icon-button" to="/" title="Reports" @click="onLinkClick">
         <span class="material-icons">home</span>
@@ -43,9 +43,11 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useAuth } from '../stores/auth.js'
+import { useSettings } from '../stores/settings.js'
 
 const isOpen = ref(false)
 const { user, viewAsUser, toggleViewAsUser } = useAuth()
+const { settings } = useSettings()
 
 const canSeeAdmin = computed(() => !!user.value?.isAdmin && !viewAsUser.value)
 
@@ -75,7 +77,7 @@ const toggleView = () => toggleViewAsUser()
   top: var(--nav-height);
   height: calc(100vh - var(--nav-height));
   width: var(--sidebar-width);
-  background: #333;
+  background: var(--sidebar-bg, #333);
   color: var(--light);
   display: flex;
   align-items: flex-start;
@@ -90,8 +92,6 @@ const toggleView = () => toggleViewAsUser()
   width: 100%;
   align-items: center;
 }
-
-/* footer removed */
 
 .icon-button {
   display: inline-flex;
