@@ -1,10 +1,10 @@
 {
   "siteName": "Hollow Knight: Silk Song Issue Tracker",
   "aboutText": "Become the Princess Knight\n\nAs the lethal hunter Hornet, adventure through a kingdom ruled by silk and song! Captured and taken to this unfamiliar world, prepare to battle mighty foes and solve ancient mysteries as you ascend on a deadly pilgrimage to the kingdom’s peak.\n\nHollow Knight: Silksong is the epic sequel to Hollow Knight, the award winning action-adventure. Journey to all-new lands, discover new powers, battle vast hordes of bugs and beasts and uncover secrets tied to your nature and your past. ",
-  "barColor": "#000000",
-  "navBarColor": "#000000",
-  "sidebarColor": "#000000",
-  "backgroundImage": "",
-  "steamGameUrl": "https://store.steampowered.com/app/1030300/Hollow_Knight_Silksong/"
-  ,"barOpacity": 1
+  "barColor": "#ff993e",
+  "navBarColor": "#ff993e",
+  "sidebarColor": "#ff993e",
+  "backgroundImage": "/uploads/background.png",
+  "steamGameUrl": "https://store.steampowered.com/app/1030300/Hollow_Knight_Silksong/",
+  "barOpacity": 0.13
 }

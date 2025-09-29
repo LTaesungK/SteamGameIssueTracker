@@ -14,7 +14,7 @@
           <textarea v-model="local.aboutText" rows="6" maxlength="5000" />
         </label>
         <label class="field">
-          <span>Bar Color (Nav + Sidebar)</span>
+          <span>Bar Color</span>
           <input type="color" v-model="local.barColor" />
         </label>
         <label class="field">
@@ -23,7 +23,6 @@
             <input type="range" min="0" max="100" v-model.number="opacityPercent" />
             <span class="opacity-value">{{ opacityPercent }}%</span>
           </div>
-          <small class="muted-help">Affects nav & sidebar background only (buttons keep solid styling).</small>
         </label>
         <label class="field">
           <span>Steam Game URL</span>
@@ -37,7 +36,7 @@
 
   <div class="panel upload-panel">
         <h2>Background Image</h2>
-        <p class="helper">Upload an optional site-wide background image (PNG, JPG, GIF, WEBP, up to 5MB). Leave blank to keep current.</p>
+        <p class="helper">Upload an optional site-wide background image (PNG, JPG, GIF, WEBP, up to 5MB).</p>
         <div v-if="settings.backgroundImage" class="inline-remove">
           <button class="btn small" @click="removeBackground">Remove Background</button>
         </div>
@@ -71,7 +70,6 @@ const savedMsg = ref(false)
 async function save() {
   saving.value = true
   try {
-  // sync barOpacity from slider percent
   local.barOpacity = opacityPercent.value / 100
   await updateSettings({ ...local })
     savedMsg.value = true
@@ -111,7 +109,6 @@ async function removeBackground() {
 </script>
 
 <style scoped>
-/* Page centering similar to about-page */
 .admin-settings-page {
   display: flex;
   flex-direction: column;
@@ -158,17 +155,14 @@ input:focus, textarea:focus { outline: 2px solid #646cff; border-color: #646cff;
 .opacity-value { font-size: .75rem; opacity: .8; min-width: 2.5rem; text-align: right; }
 .muted-help { font-size: .65rem; opacity: .6; margin-top: -0.3rem; display: block; }
 .upload-row { display: flex; align-items: center; gap: .75rem; flex-wrap: nowrap; }
-/* Wrap input so we can crop long filenames */
 .upload-row input[type=file] {
   flex: 1 1 auto;
-  overflow: hidden; /* hide overflow */
-  text-overflow: clip; /* cut off instead of showing ellipsis */
+  overflow: hidden;
+  text-overflow: clip;
   white-space: nowrap;
   min-width: 0;
 }
-/* Push button to the far right */
 .upload-row .btn { margin-left: auto; flex-shrink: 0; }
-/* Reduce button width but also clip rather than ellipsis */
 .upload-row input[type=file]::-webkit-file-upload-button { max-width: 140px; overflow: hidden; text-overflow: clip; }
 @media (max-width: 720px) { .upload-row input[type=file] { width: 100%; } }
 @media (max-width: 520px) { .upload-row { flex-direction: column; align-items: stretch; } .upload-row .btn { width: 100%; } }

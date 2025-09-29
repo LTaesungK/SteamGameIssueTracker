@@ -74,12 +74,10 @@ export function useSettings() {
   }
 
   async function updateSettings(patch) {
-    // coerce any legacy keys to unified barColor before sending
     const patchWithBar = { ...settings.value, ...patch }
     if (!patchWithBar.barColor) {
       patchWithBar.barColor = patchWithBar.navBarColor || patchWithBar.sidebarColor || settings.value.barColor || DEFAULT_BAR
     }
-    // remove legacy keys in outgoing to simplify (backend still ignores extras)
     delete patchWithBar.navBarColor
     delete patchWithBar.sidebarColor
     const res = await fetch(BACKEND_URL + '/api/settings', {
