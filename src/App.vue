@@ -34,6 +34,8 @@ const onToggleSidebar = () => {
   --nav-height: 64px;
   --light: #e0e0e0;
   --primary: #666;
+  --nav-bg: #333333;
+  --sidebar-bg: #333333;
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
@@ -62,8 +64,8 @@ button {
 .layout, html, body, #app {
   height: 100%;
   overflow: auto;
+  background: var(--app-bg-image) center/cover fixed, #242424;
 }
-
 .body {
   display: block;
   min-height: 100%;
