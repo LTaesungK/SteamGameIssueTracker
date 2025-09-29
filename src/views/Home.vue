@@ -1,7 +1,11 @@
 <template>
   <main class="home-page">
+<<<<<<< Updated upstream
 
 
+=======
+    <div class="panel reports-panel">
+>>>>>>> Stashed changes
     <div class="search-bar">
       <input
         v-model="q"
@@ -74,6 +78,7 @@
     </div>
 
     <vue-awesome-paginate
+<<<<<<< Updated upstream
     :total-items="totalItems"
     :items-per-page="limit"
     :max-pages-shown="3"
@@ -92,6 +97,32 @@
   </template>
 </vue-awesome-paginate>
 
+=======
+      :total-items="totalItems"
+      :items-per-page="limit"
+      :max-pages-shown="5"
+      v-model="page"
+      :disable-breakpoint-buttons="false"
+      :show-breakpoint-buttons="false"
+      :show-ending-buttons="true"
+      :hide-prev-next-when-ends="false"
+      @click="pageClickHandler"
+    >
+      <template #prev-button>
+        <span><span class="material-icons">chevron_left</span></span>
+      </template>
+      <template #first-page-button>
+        <span class="material-icons">first_page</span>
+      </template>
+      <template #last-page-button>
+        <span class="material-icons">last_page</span>
+      </template>
+      <template #next-button>
+        <span class="material-icons">chevron_right</span>
+      </template>
+    </vue-awesome-paginate>
+    </div>
+>>>>>>> Stashed changes
   </main>
 
   <ExpandReport
@@ -323,13 +354,35 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 2rem;
-  background: #242424;
+  padding: 2rem 1.25rem 3rem;
+  background: transparent;
   color: #e0e0e0;
+<<<<<<< Updated upstream
 
+=======
+  --control-h: 40px;
+  position: relative;
+  z-index: 1;
+>>>>>>> Stashed changes
   h1 { font-size: 2.2rem; margin-bottom: .5rem; }
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
+
+.panel.reports-panel {
+  background: rgba(255,255,255,0.04);
+  padding: 1.25rem 1.5rem 2rem;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 1100px;
+  backdrop-filter: blur(4px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reports-panel .search-bar { margin-bottom: .25rem; }
+.reports-panel :deep(.pagination-container) { padding-top: 1.25rem; }
 
 .search-bar {
   width: 100%;
@@ -492,10 +545,26 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
+<<<<<<< Updated upstream
 .bug-type-select {
   margin-bottom: .1rem;
   margin-left: 0.5rem;
   padding: .65rem .85rem;
+=======
+:deep(.pagination-container) {
+  display: flex;
+  column-gap: 10px;
+  padding-top: 1.5rem;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 420px;
+}
+:deep(.paginate-buttons) {
+  height: 30px;
+  width: 30px;
+>>>>>>> Stashed changes
   border-radius: 10px;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;

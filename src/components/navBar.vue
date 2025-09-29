@@ -3,7 +3,7 @@
     <button class="mobile-menu" aria-label="Open menu" @click="$emit('toggle-sidebar')">
       <span class="material-icons">menu</span>
     </button>
-    <strong class="brand">EZReport</strong>
+  <strong class="brand">{{ settings.siteName }}</strong>
     <div class="spacer" />
     <div v-if="user" class="user">
       <router-link v-if="!isOnSubmitReport" class="btn steam" to="/submitreport">
@@ -25,6 +25,9 @@ const emit = defineEmits(['toggle-sidebar'])
 import { useAuth } from '../stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onMounted } from 'vue'
+import { useSettings } from '../stores/settings.js'
+
+const { settings } = useSettings()
 
 const { user, setLogin, logout } = useAuth()
 const router = useRouter()
@@ -77,7 +80,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #333;
+  background: var(--nav-bg, #333);
   color: #e5e7eb;
   border-radius: 0;
   z-index: 999;
