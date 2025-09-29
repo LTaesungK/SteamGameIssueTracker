@@ -1,12 +1,20 @@
 <template>
   <div class="logout">
-    <h1>You have been logged out</h1>
-    <p>Thanks for using EZReport.</p>
+    <h1>You have been logged out.</h1>
+  <p>Thanks for using {{ siteNameDisplay }}.</p>
     <router-link to="/" class="btn">Return Home</router-link>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted } from 'vue'
+import { useSettings } from '../stores/settings.js'
+const { settings, fetchSettings } = useSettings()
+onMounted(()=> { if(!settings.value?.siteName) fetchSettings?.() })
+const siteNameDisplay = computed(()=> {
+  const name = (settings.value?.siteName || '').trim()
+  return name || 'this site'
+})
 </script>
 
 <style scoped>

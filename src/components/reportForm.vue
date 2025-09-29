@@ -44,7 +44,7 @@
 
         <template v-if="!isLoggedIn">
               <div class="login-warning" role="alert">
-                <h2>You must be logged in to submit a report.</h2>
+                <h2 class="login-required-heading">You must be logged in to submit a report.</h2>
               </div>
         </template>
 
@@ -127,7 +127,7 @@ async function handleSubmit(data) {
 .centered-title {
   text-align: center;
   margin-bottom: 2rem;
-  color: #e5e7eb;
+  color: var(--heading-color,#f5f5f5);
   font-weight: 800;
   font-size: 2rem;
   width: 100%;
@@ -245,10 +245,11 @@ async function handleSubmit(data) {
 .centered-title {
   text-align: center;
   margin: 0 0 1.5rem 0;
-  color: #e5e7eb !important;
+  color: var(--heading-color,#f5f5f5) !important;
   font-weight: 800;
   font-size: 1.75rem;
 }
+.login-required-heading { color: var(--heading-color,#f5f5f5); }
 
 .formkit-label {
   color: white !important;

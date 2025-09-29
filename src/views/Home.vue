@@ -359,24 +359,27 @@ onMounted(async () => {
 .home-page {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   min-height: 100vh;
   padding: 2rem 1.25rem 3rem;
+  padding-left: calc(var(--sidebar-width) + 1.25rem);
   background: transparent;
   color: #e0e0e0;
   --control-h: 40px;
   position: relative;
   z-index: 1;
-  h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+  h1 { font-size: 2.2rem; margin-bottom: .5rem; color: var(--heading-color,#f5f5f5); }
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
 
 .panel.reports-panel {
-  background: rgba(255,255,255,0.04);
+  background: rgba(255,255,255,0.12);
   padding: 1.25rem 1.5rem 2rem;
   border-radius: 12px;
   width: 100%;
   max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
   backdrop-filter: blur(4px);
   box-sizing: border-box;
   display: flex;
@@ -390,6 +393,8 @@ onMounted(async () => {
 .search-bar {
   width: 100%;
   max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
@@ -465,10 +470,12 @@ onMounted(async () => {
 .submissions-list {
   width: 100%;
   max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
   overflow: visible;
-  background: #2b2b2b;
+  background: rgba(43,43,43,0.92);
   max-height: none;
   overflow-y: visible;
   overflow-x: hidden;
@@ -625,6 +632,7 @@ onMounted(async () => {
 :deep(.next-button) { font-size: 0.1rem; }
 
 @media (max-width: 630px) {
+  .home-page { padding-left: 1.25rem; }
   .list-header { display: none; }
 
   .list-row {

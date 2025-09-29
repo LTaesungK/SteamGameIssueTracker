@@ -18,17 +18,28 @@
           <input type="color" v-model="local.barColor" />
         </label>
         <label class="field">
-          <span>Bar Transparency</span>
+          <span>Bar Tint Strength</span>
           <div class="opacity-row">
             <input type="range" min="0" max="100" v-model.number="opacityPercent" />
             <span class="opacity-value">{{ opacityPercent }}%</span>
           </div>
         </label>
+        <fieldset class="field heading-color-field">
+          <span>Heading Text Color</span>
+          <div class="heading-color-options">
+            <label class="inline-option">
+              <input type="radio" value="white" v-model="local.headingColor" /> <span>White</span>
+            </label>
+            <label class="inline-option">
+              <input type="radio" value="black" v-model="local.headingColor" /> <span>Black</span>
+            </label>
+          </div>
+        </fieldset>
         <label class="field">
           <span>Steam Game URL</span>
           <input v-model="local.steamGameUrl" type="url" placeholder="https://store.steampowered.com/app/APPID/Game_Name/" />
         </label>
-        <div class="actions">
+        <div class="actions center-actions">
           <button class="btn primary" type="submit" :disabled="saving">{{ saving ? 'Saving…' : 'Save Settings' }}</button>
           <span v-if="savedMsg" class="saved">Saved!</span>
         </div>
@@ -37,14 +48,14 @@
   <div class="panel upload-panel">
         <h2>Background Image</h2>
         <p class="helper">Upload an optional site-wide background image (PNG, JPG, GIF, WEBP, up to 5MB).</p>
-        <div v-if="settings.backgroundImage" class="inline-remove">
-          <button class="btn small" @click="removeBackground">Remove Background</button>
-        </div>
         <div class="upload-row">
           <input ref="fileInput" type="file" accept="image/*" @change="onFileChange" />
           <button class="btn" :disabled="uploading || !file" @click="uploadBg">{{ uploading ? 'Uploading…' : 'Upload' }}</button>
         </div>
         <p v-if="uploadError" class="error">{{ uploadError }}</p>
+        <div v-if="settings.backgroundImage" class="inline-remove center-inline-remove remove-bottom">
+          <button class="btn small" @click="removeBackground">Remove Background</button>
+        </div>
     </div>
     </div>
   </main>
@@ -58,10 +69,10 @@ import { useAuth } from '../stores/auth.js'
 const { settings, updateSettings, uploadBackground } = useSettings()
 const { user } = useAuth()
 
-const local = reactive({ siteName: '', aboutText: '', barColor: '#333333', steamGameUrl: '', barOpacity: 1 })
+const local = reactive({ siteName: '', aboutText: '', barColor: '#333333', steamGameUrl: '', barOpacity: 1, headingColor: 'white' })
 const opacityPercent = ref(100)
 watch(settings, (s)=> {
-  Object.assign(local, { siteName: s.siteName, aboutText: s.aboutText, barColor: s.barColor || s.navBarColor || s.sidebarColor || '#333333', steamGameUrl: s.steamGameUrl || '', barOpacity: (typeof s.barOpacity === 'number' ? s.barOpacity : 1) })
+  Object.assign(local, { siteName: s.siteName, aboutText: s.aboutText, barColor: s.barColor || s.navBarColor || s.sidebarColor || '#333333', steamGameUrl: s.steamGameUrl || '', barOpacity: (typeof s.barOpacity === 'number' ? s.barOpacity : 1), headingColor: (s.headingColor === 'black' ? 'black' : 'white') })
   opacityPercent.value = Math.round(local.barOpacity * 100)
 }, { immediate: true })
 
@@ -133,8 +144,13 @@ async function removeBackground() {
   max-width: 520px;
   align-items: stretch;
 }
-.panel { background: rgba(255,255,255,0.04); padding: 1.25rem 1.5rem; border-radius: 12px; width: 100%; max-width: 520px; backdrop-filter: blur(4px); }
-.panel h2 { margin-bottom: .75rem; font-size: 1.15rem; }
+.panel { background: rgba(255,255,255,0.12); padding: 1.25rem 1.5rem; border-radius: 12px; width: 100%; max-width: 520px; backdrop-filter: blur(6px); }
+.panel h2 { margin-bottom: .75rem; font-size: 1.15rem; color: #e5e7eb; }
+main.admin-settings-page > h1 { color: var(--heading-color, #f5f5f5); }
+.heading-color-field { border: none; padding: 0; margin: 0 0 1rem; }
+.heading-color-options { display: flex; gap: .75rem; }
+.inline-option { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; }
+.inline-option input[type=radio] { accent-color: #646cff; cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
 .field span { font-size: .8rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; opacity: .8; }
 input, textarea { background: rgba(0,0,0,0.3); color: #eee; border: 1px solid rgba(255,255,255,0.12); padding: .6rem .7rem; border-radius: 8px; font-size: .95rem; }
@@ -142,6 +158,9 @@ input:focus, textarea:focus { outline: 2px solid #646cff; border-color: #646cff;
 .colors { display: flex; gap: 1rem; }
 .colors .field { flex: 1; }
 .actions { display: flex; align-items: center; gap: 1rem; }
+.center-actions { justify-content: center; text-align: center; }
+.center-inline-remove { display: flex; justify-content: center; }
+.remove-bottom { margin-top: 1rem; }
 .btn { background: #646cff; color: #fff; font-weight: 600; padding: .6rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: .9rem; }
 .btn.primary { background: #646cff; }
 .btn.small { padding: .45rem .8rem; font-size: .8rem; }

@@ -57,14 +57,15 @@ function readSettings() {
     const raw = fs.readFileSync(settingsFile, 'utf8');
     const parsed = JSON.parse(raw);
     const bar = parsed.barColor || parsed.navBarColor || parsed.sidebarColor || '#333333';
-  return { ...parsed, barColor: bar, barOpacity: typeof parsed.barOpacity === 'number' ? parsed.barOpacity : 1 };
+    return { ...parsed, barColor: bar, barOpacity: typeof parsed.barOpacity === 'number' ? parsed.barOpacity : 1, headingColor: (parsed.headingColor === 'black' ? 'black' : 'white') };
   } catch (e) {
-    return { siteName: 'EZReport', aboutText: 'Stuff about us', barColor: '#333333', backgroundImage: '', steamGameUrl: '' };
+    return { siteName: 'EZReport', aboutText: 'Stuff about us', barColor: '#333333', backgroundImage: '', steamGameUrl: '', headingColor: 'white' };
   }
 }
 function writeSettings(s) {
   const bar = s.barColor || s.navBarColor || s.sidebarColor || '#333333';
-  const out = { siteName: s.siteName, aboutText: s.aboutText, barColor: bar, navBarColor: bar, sidebarColor: bar, backgroundImage: s.backgroundImage || '', steamGameUrl: s.steamGameUrl || '', barOpacity: (typeof s.barOpacity === 'number' ? Math.min(1, Math.max(0, s.barOpacity)) : 1) };
+  const headingColor = (s.headingColor === 'black' ? 'black' : 'white');
+  const out = { siteName: s.siteName, aboutText: s.aboutText, barColor: bar, navBarColor: bar, sidebarColor: bar, backgroundImage: s.backgroundImage || '', steamGameUrl: s.steamGameUrl || '', barOpacity: (typeof s.barOpacity === 'number' ? Math.min(1, Math.max(0, s.barOpacity)) : 1), headingColor };
   fs.writeFileSync(settingsFile, JSON.stringify(out, null, 2), 'utf8');
 }
 
@@ -374,7 +375,8 @@ app.post('/api/settings', requireAdmin, (req, res) => {
     barColor: normColor,
     backgroundImage: bg,
     steamGameUrl: String(incoming.steamGameUrl || current.steamGameUrl || '').slice(0, 300),
-    barOpacity: (() => { const v = parseFloat(incoming.barOpacity); return isFinite(v) ? Math.min(1, Math.max(0, v)) : (current.barOpacity ?? 1) })()
+    barOpacity: (() => { const v = parseFloat(incoming.barOpacity); return isFinite(v) ? Math.min(1, Math.max(0, v)) : (current.barOpacity ?? 1) })(),
+    headingColor: (incoming.headingColor === 'black' ? 'black' : (incoming.headingColor === 'white' ? 'white' : (current.headingColor || 'white')))
   };
   writeSettings(updated);
   res.json({ ok: true, settings: readSettings() });

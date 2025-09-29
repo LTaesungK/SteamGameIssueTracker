@@ -83,6 +83,9 @@ const toggleView = () => toggleViewAsUser()
   align-items: flex-start;
   z-index: 999;
   padding-top: 0.75rem;
+  backdrop-filter: blur(var(--sidebar-blur, 24px)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--sidebar-blur, 24px)) saturate(170%);
+  border-right: var(--sidebar-border, 1px solid rgba(255,255,255,0.08));
 }
 
 .icon-sidebar .menu {
@@ -105,9 +108,7 @@ const toggleView = () => toggleViewAsUser()
   border-radius: 8px;
 }
 
-.icon-button .material-icons { font-size: 24px }
-
-.icon-button:hover { background: rgba(255,255,255,0.04) }
+.icon-button:hover { background: rgba(255,255,255,0.10) }
 
 .icon-button { position: relative }
 .icon-button .label {
@@ -122,11 +123,13 @@ const toggleView = () => toggleViewAsUser()
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  background: rgba(255,255,255,0.04);
+  background: rgba(255,255,255,0.10);
   padding: 0 0.6rem;
   border-radius: 8px;
   color: var(--light);
   font-size: 0.95rem;
+  font-family: 'Michroma', 'Fira Sans', system-ui, sans-serif;
+  letter-spacing: .5px;
   line-height: 1;
   text-align: center;
   opacity: 0;
@@ -143,19 +146,19 @@ const toggleView = () => toggleViewAsUser()
 .admin-toggle-btn { background: transparent; border: none; color: inherit }
 
 .admin-view .material-icons { color: #991b1b }
-.admin-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-view:hover { background: rgba(255,255,255,0.10); border-radius: 8px }
 .admin-view:hover .material-icons { color: #991b1b }
 
 .user-view .material-icons { color: #16a34a }
-.user-view:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.user-view:hover { background: rgba(255,255,255,0.10); border-radius: 8px }
 .user-view:hover .material-icons { color: #16a34a }
 
 .infographics-btn .material-icons { color: #991b1b }
-.infographics-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.infographics-btn:hover { background: rgba(255,255,255,0.10); border-radius: 8px }
 .infographics-btn:hover .material-icons { color: #991b1b }
 
 .admin-settings-btn .material-icons { color: #991b1b }
-.admin-settings-btn:hover { background: rgba(255,255,255,0.04); border-radius: 8px }
+.admin-settings-btn:hover { background: rgba(255,255,255,0.10); border-radius: 8px }
 .admin-settings-btn:hover .material-icons { color: #991b1b }
 
 @media (max-width: 1200px) {
