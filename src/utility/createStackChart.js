@@ -44,7 +44,7 @@ export const createStackChart = (dataset) => {
         pdf: true,
         csv: true,
         img: true,
-        table: true,
+        table: false,
         labels: true,
         fullscreen: true,
         sort: false,
@@ -88,7 +88,7 @@ export const createStackChart = (dataset) => {
       chart: {
         backgroundColor: '#242424ff',
         color: '#e0e0e0ff',
-        height: 500,
+        height: 1000,
         width: 800,
         padding: {
           top: 12,
@@ -181,7 +181,7 @@ export const createStackChart = (dataset) => {
             hideUnderPercentage: null,
             adaptColorToBackground: true,
             color: '#e0e0e0ff',
-            fontSize: 10,
+            fontSize: 20,
             bold: true,
             rounding: 0,
             prefix: '',
