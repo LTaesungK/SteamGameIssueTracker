@@ -1,14 +1,5 @@
 <template>
   <main class="home-page">
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
-
-
-=======
-    <div class="panel reports-panel">
->>>>>>> Stashed changes
->>>>>>> NewFormattingEmi
     <div class="search-bar">
       <input
         v-model="q"
@@ -101,29 +92,6 @@
     </div>
 
     <vue-awesome-paginate
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
-    :total-items="totalItems"
-    :items-per-page="limit"
-    :max-pages-shown="3"
-    v-model="page"
-    @click="pageClickHandler"
-  >
-
-  <template #prev-button>
-    <span>
-      <span class ="material-icons">chevron_left </span>
-    </span>
-  </template>
-
-  <template #next-button>
-    <span class ="material-icons">chevron_right </span>
-  </template>
-</vue-awesome-paginate>
-
-=======
->>>>>>> NewFormattingEmi
       :total-items="totalItems"
       :items-per-page="limit"
       :max-pages-shown="5"
@@ -147,11 +115,6 @@
         <span class="material-icons">chevron_right</span>
       </template>
     </vue-awesome-paginate>
-<<<<<<< HEAD
-=======
-    </div>
->>>>>>> Stashed changes
->>>>>>> NewFormattingEmi
   </main>
 
   <ExpandReport
@@ -396,20 +359,13 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 2rem 1.25rem 3rem;
-  background: transparent;
+  padding: 2rem;
+  background: #242424;
   color: #e0e0e0;
-<<<<<<< HEAD
   --control-h: 40px;
-=======
-<<<<<<< Updated upstream
-
-=======
   --control-h: 40px;
   position: relative;
   z-index: 1;
->>>>>>> Stashed changes
->>>>>>> NewFormattingEmi
   h1 { font-size: 2.2rem; margin-bottom: .5rem; }
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
@@ -635,14 +591,13 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
 .bug-type-select {
   margin-bottom: .1rem;
   margin-left: 0.5rem;
   padding: .65rem .85rem;
-=======
+
+}
+
 :deep(.pagination-container) {
   display: flex;
   column-gap: 10px;
@@ -656,7 +611,6 @@ onMounted(async () => {
 :deep(.paginate-buttons) {
   height: 30px;
   width: 30px;
->>>>>>> Stashed changes
   border-radius: 10px;
   border: 1px solid #3a3a3a;
   background: #1f1f1f;
@@ -674,7 +628,6 @@ onMounted(async () => {
 
 }
 
->>>>>>> NewFormattingEmi
 :deep(.pagination-container) {
   display: flex;
   column-gap: 10px;
