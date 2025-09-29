@@ -22,6 +22,7 @@
 import { useSettings } from '../stores/settings.js'
 import { computed } from 'vue'
 const { settings } = useSettings()
+// settings is a ref holding the settings object; must access .value
 const steamUrl = computed(()=> settings.value?.steamGameUrl || '')
 </script>
 
@@ -38,6 +39,8 @@ const steamUrl = computed(()=> settings.value?.steamGameUrl || '')
         box-sizing: border-box;
         gap: 1.25rem;
 }
+
+/* Reuse the same panel/glass styles used elsewhere for a consistent look */
 .panel.reports-panel {
     background: rgba(255,255,255,0.04);
     padding: 1.25rem 1.5rem;

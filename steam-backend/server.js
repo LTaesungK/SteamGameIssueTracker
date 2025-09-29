@@ -169,32 +169,6 @@ app.get("/me", (req, res) => {
 });
 
 //Logout and clear session
-app.post("/api/reports/:id/admin-status", requireAdmin, async (req, res) => {
-  const { id } = req.params
-  const status = String(req.body?.status || '').toLowerCase()
-  if (!['none', 'viewed', 'fixed'].includes(status)) {
-    return res.status(400).json({ ok: false, error: "Invalid status" })
-  }
-  
-  try {
-    const or = [{ _id: id }]
-    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) })
-    const report = await db.collection("reports").findOne({ $or: or })
-    if (!report) return res.status(404).json({ ok: false, error: "Not found" })
-  
-    const update =
-      status === 'none'   ? { "admin.viewed": false, "admin.fixed": false } :
-      status === 'viewed' ? { "admin.viewed": true,  "admin.fixed": false } :
-                            { "admin.viewed": true,  "admin.fixed": true }
-  
-    await db.collection("reports").updateOne({ _id: report._id }, { $set: update })
-    return res.json({ ok: true, admin: { viewed: update["admin.viewed"], fixed: update["admin.fixed"] } })
-  } catch (e) {
-    console.error("POST /api/reports/:id/admin-status error:", e)
-    return res.status(500).json({ ok: false, error: "Server error" })
-  }
-});
-
 app.post("/logout", (req, res) => {
   req.logout?.(() => {
     req.session?.destroy?.(() => res.json({ ok: true }));
@@ -285,6 +259,7 @@ app.get("/api/reports", async (req, res) => {
       items = items.map(it => ({ ...it, liked: false, likeCount: it.likeCount || 0 }));
     }
 
+    
     const total = await db.collection("reports").countDocuments(filter);
     res.json({ ok: true, page: pageNum, limit: pageSize, total, items });
   } catch (e) {
@@ -319,14 +294,17 @@ app.post("/api/reports/:id/like", async (req, res) => {
     const steamId = req.user?.steamId;
     if (!steamId) return res.status(401).json({ ok: false, error: "Unauthorized" });
 
-    const { id } = req.params;
-    const or = [{ _id: id }];
-    if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
+  const { id } = req.params;
+  const or = [{ _id: id }];
+  if (ObjectId.isValid(id)) or.push({ _id: new ObjectId(id) });
 
     const report = await db.collection("reports").findOne({ $or: or });
-    if (!report) return res.status(404).json({ ok: false, error: "Report not found" });
+    if (!report) {
+      return res.status(404).json({ ok: false, error: "Report not found" });
+    }
 
     const reportId = report._id.toString();
+
     const existing = await db.collection("report_likes").findOne({ steamId, reportId });
     if (existing) {
       await db.collection("report_likes").deleteOne({ _id: existing._id });
@@ -371,7 +349,6 @@ app.post("/api/reports/:id/admin-status", requireAdmin, async (req, res) => {
   }
 });
 
-// Settings endpoints
 app.get('/api/settings', (req, res) => {
   const s = readSettings();
   res.json({ ok: true, settings: s });
@@ -416,6 +393,7 @@ app.post('/api/settings/background', requireAdmin, (req, res) => {
     res.json({ ok: true, settings: current });
   });
 });
+
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });
