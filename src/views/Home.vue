@@ -369,6 +369,7 @@ onMounted(async () => {
   position: relative;
   z-index: 1;
   h1 { font-size: 2.2rem; margin-bottom: .5rem; color: var(--heading-color,#f5f5f5); }
+
   p  { margin-bottom: 1rem; color: #cfcfcf; }
 }
 
@@ -599,6 +600,14 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
+
+.bug-type-select {
+  margin-bottom: .1rem;
+  margin-left: 0.5rem;
+  padding: .65rem .85rem;
+
+}
+
 :deep(.pagination-container) {
   display: flex;
   column-gap: 10px;
@@ -612,6 +621,33 @@ onMounted(async () => {
 :deep(.paginate-buttons) {
   height: 30px;
   width: 30px;
+
+  border-radius: 10px;
+  border: 1px solid #3a3a3a;
+  background: #1f1f1f;
+  color: #e0e0e0;
+  outline: none;
+  font-weight: 500;
+  height: 36px;
+  cursor: pointer;
+}
+.bug-type-select:hover { border-color: #646cff; }
+.bug
+.bug-type-select option {
+  background: #1f1f1f;
+  color: #e0e0e0;
+
+}
+
+:deep(.pagination-container) {
+  display: flex;
+  column-gap: 10px;
+  padding-top: 1.5rem;
+}
+:deep(.paginate-buttons) {
+  height: 30px;
+  width: 30px;
+]
   border-radius: 10px;
   cursor: pointer;
   background-color: #3a3a3a;
