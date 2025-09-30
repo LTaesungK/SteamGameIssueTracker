@@ -600,14 +600,6 @@ onMounted(async () => {
 .btn-like:disabled { opacity: 0.6; cursor: not-allowed; }
 .like-count { font-weight: 700; color: #e0e0e0; }
 
-
-.bug-type-select {
-  margin-bottom: .1rem;
-  margin-left: 0.5rem;
-  padding: .65rem .85rem;
-
-}
-
 :deep(.pagination-container) {
   display: flex;
   column-gap: 10px;
