@@ -647,7 +647,6 @@ onMounted(async () => {
 :deep(.paginate-buttons) {
   height: 30px;
   width: 30px;
-]
   border-radius: 10px;
   cursor: pointer;
   background-color: #3a3a3a;
