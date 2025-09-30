@@ -9,8 +9,9 @@ const settings = ref({
   aboutText: 'Stuff about us',
   barColor: DEFAULT_BAR,
   backgroundImage: '',
-  steamGameUrl: ''
-  ,barOpacity: 1
+  steamGameUrl: '',
+  barOpacity: 1,
+  headingColor: 'white'
 })
 
 function resolveBg(url) {
@@ -29,16 +30,34 @@ function hexToRgb(hex) {
   return { r:(num>>16)&255, g:(num>>8)&255, b:num&255 };
 }
 
+function blendWith(baseRgb, tintRgb, strength) {
+  const inv = 1 - strength
+  return {
+    r: Math.round(baseRgb.r * inv + tintRgb.r * strength),
+    g: Math.round(baseRgb.g * inv + tintRgb.g * strength),
+    b: Math.round(baseRgb.b * inv + tintRgb.b * strength)
+  }
+}
+
 function applyToDom(s) {
   if (typeof document !== 'undefined') {
     document.title = s.siteName || 'App'
     const root = document.documentElement
   const bar = s.barColor || s.navBarColor || s.sidebarColor || DEFAULT_BAR
-    const opacity = typeof s.barOpacity === 'number' ? Math.min(1, Math.max(0, s.barOpacity)) : 1
-    const { r,g,b } = hexToRgb(bar)
-    const rgba = `rgba(${r},${g},${b},${opacity})`
-  root.style.setProperty('--nav-bg', rgba)
-  root.style.setProperty('--sidebar-bg', rgba)
+    const tintStrength = typeof s.barOpacity === 'number' ? Math.min(1, Math.max(0, s.barOpacity)) : 1
+    const tintRgb = hexToRgb(bar)
+    const baseRgb = { r: 24, g: 24, b: 26 }
+    const blended = blendWith(baseRgb, tintRgb, tintStrength)
+    const navRgba = `rgba(${blended.r},${blended.g},${blended.b},0.72)`
+    const sideRgba = `rgba(${blended.r},${blended.g},${blended.b},0.70)`
+    root.style.setProperty('--nav-bg', navRgba)
+    root.style.setProperty('--sidebar-bg', sideRgba)
+    root.style.setProperty('--nav-blur', '28px')
+    root.style.setProperty('--sidebar-blur', '28px')
+    root.style.setProperty('--nav-border', '1px solid rgba(255,255,255,0.10)')
+    root.style.setProperty('--sidebar-border', '1px solid rgba(255,255,255,0.08)')
+    const heading = (s.headingColor === 'black' ? '#111111' : '#f5f5f5')
+    root.style.setProperty('--heading-color', heading)
     const bg = resolveBg(s.backgroundImage)
     if (bg) {
       root.style.setProperty('--app-bg-image', `url(${bg})`)
@@ -62,7 +81,8 @@ export function useSettings() {
         if (data.settings) {
           const incoming = data.settings
           const bar = incoming.barColor || incoming.navBarColor || incoming.sidebarColor || settings.value.barColor || DEFAULT_BAR
-          settings.value = { ...settings.value, ...incoming, barColor: bar }
+          const headingColor = (incoming.headingColor === 'black' ? 'black' : (incoming.headingColor === 'white' ? 'white' : settings.value.headingColor || 'white'))
+          settings.value = { ...settings.value, ...incoming, barColor: bar, headingColor }
           applyToDom(settings.value)
         }
       }
@@ -77,6 +97,9 @@ export function useSettings() {
     if (!patchWithBar.barColor) {
       patchWithBar.barColor = patchWithBar.navBarColor || patchWithBar.sidebarColor || settings.value.barColor || DEFAULT_BAR
     }
+    if (patchWithBar.headingColor !== 'black' && patchWithBar.headingColor !== 'white') {
+      patchWithBar.headingColor = settings.value.headingColor || 'white'
+    }
     delete patchWithBar.navBarColor
     delete patchWithBar.sidebarColor
     const res = await fetch(BACKEND_URL + '/api/settings', {
@@ -90,7 +113,8 @@ export function useSettings() {
       if (data.settings) {
   const incoming = data.settings
   const bar = incoming.barColor || incoming.navBarColor || incoming.sidebarColor || settings.value.barColor || DEFAULT_BAR
-  settings.value = { ...incoming, barColor: bar }
+  const headingColor = (incoming.headingColor === 'black' ? 'black' : (incoming.headingColor === 'white' ? 'white' : settings.value.headingColor || 'white'))
+  settings.value = { ...incoming, barColor: bar, headingColor }
         applyToDom(settings.value)
       }
       return { ok: true }

@@ -1,4 +1,3 @@
-/*Global responsive helpers*/
 :root {
   --safe-padding: 1rem;
 }
@@ -6,6 +5,11 @@ html,body,#app { height: 100%; }
 img, video { max-width: 100%; height: auto; }
 input, textarea, select, button { max-width: 100%; }
 .container { padding-left: var(--safe-padding); padding-right: var(--safe-padding); }
+
+h1, h2, h3, h4, h5, h6, .brand {
+  font-family: 'Michroma', 'Fira Sans', system-ui, sans-serif;
+  letter-spacing: .5px;
+}
 
 @media (max-width: 360px) {
   :root { font-size: 14px; }

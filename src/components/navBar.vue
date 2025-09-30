@@ -80,10 +80,16 @@ onMounted(async () => {
   align-items: center;
   gap: 12px;
   background: var(--nav-bg, #333);
+  backdrop-filter: blur(var(--nav-blur,24px)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--nav-blur,24px)) saturate(170%);
   color: #e5e7eb;
   border-radius: 0;
   z-index: 999;
   overflow: hidden;
+}
+.nav, .nav .brand, .nav .user, .nav .btn, .nav .name {
+  font-family: 'Michroma', 'Fira Sans', system-ui, sans-serif;
+  letter-spacing: .5px;
 }
 .mobile-menu { display: none; background: none; border: none; color: inherit; }
 .mobile-menu .material-icons { font-size: 1.6rem }
