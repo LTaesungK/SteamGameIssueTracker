@@ -631,7 +631,7 @@ onMounted(async () => {
 :deep(.back-button),
 :deep(.next-button) { font-size: 0.1rem; }
 
-@media (max-width: 630px) {
+@media (max-width: 730px) {
   .home-page { padding-left: 1.25rem; }
   .list-header { display: none; }
 
