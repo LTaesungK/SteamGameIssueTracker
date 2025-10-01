@@ -10,7 +10,7 @@ const multer = require('multer');
 
 const PORT = process.env.PORT || 3000;
 const VUE_ORIGIN = process.env.VUE_ORIGIN || "http://localhost:5173";
-const STEAM_API_KEY = process.env.STEAM_API_KEY || "AFCCB539E5E45B350D9695C4656A3F87"; // put your key
+const STEAM_API_KEY = process.env.STEAM_API_KEY || "B5279846CBDBD5981F3534BBF6A58295"; // put your key
 
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
