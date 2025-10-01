@@ -29,7 +29,7 @@ passport.use(new SteamStrategy(
 
 const app = express();
 
-//CORS: allow your Vite app and send cookies
+
 app.use(cors({ origin: VUE_ORIGIN, credentials: true }));
 app.use(express.json());
 
@@ -126,13 +126,11 @@ let db;
   process.exit(1);
 });
 
-//Health
 app.get("/", (_req, res) => res.send("OK"));
 
-//Start Steam auth
 app.get("/auth/steam", passport.authenticate("steam", { failureRedirect: "/" }));
 
-//Steam callback → save session → redirect to Vue
+
 app.get("/auth/steam/return",
   passport.authenticate("steam", { failureRedirect: "/" }),
   async (req, res) => {
@@ -155,7 +153,7 @@ app.get("/auth/steam/return",
   }
 );
 
-//Return current logged-in user (from session)
+
 app.get("/me", (req, res) => {
   if (req.isAuthenticated && req.isAuthenticated()) {
     return res.json({
@@ -169,7 +167,7 @@ app.get("/me", (req, res) => {
   res.status(401).json({ ok: false, error: "Not logged in" });
 });
 
-//Logout and clear session
+
 app.post("/logout", (req, res) => {
   req.logout?.(() => {
     req.session?.destroy?.(() => res.json({ ok: true }));

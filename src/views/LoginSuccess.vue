@@ -17,11 +17,11 @@ onMounted(async () => {
   const steamId = params.get("steamId");
 
   if (!steamId) {
-    router.replace("/"); // nothing to do
+    router.replace("/");
     return;
   }
 
-  // Fetch profile (you can also do this server-side if you prefer)
+ 
   try {
     const res = await fetch(
       `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=YOUR_STEAM_API_KEY&steamids=${steamId}`
@@ -31,11 +31,11 @@ onMounted(async () => {
 
     setLogin(steamId, profile);
   } catch (e) {
-    // fallback: store steamId even if profile fetch fails
+    
     setLogin(steamId, null);
   }
 
-  // Take the user wherever you want post-login
+
   router.replace("/");
 });
 </script>
