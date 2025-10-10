@@ -173,7 +173,7 @@ export const createHeatmapChart = (dataset) => {
             show: true,
             showOnChartHover: true,
             keepStateOnChartLeave: true,
-            position: 'right',
+            position: 'left',
             buttons: {
                 tooltip: true,
                 pdf: true,
