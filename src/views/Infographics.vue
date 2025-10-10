@@ -18,9 +18,7 @@
         <div v-else>
           <div class="double-chart-wrapper">
             <VueUiXy :config="configXY" :dataset="datasetXY" />
-            <div class="two-in-line-charts-container">
-              <VueUiStackbar :config="configStack" :dataset="datasetStack" />
-            </div>
+            <VueUiStackbar :config="configStack" :dataset="datasetStack" />
           </div>
         </div>
       </div>
@@ -29,7 +27,7 @@
     <div class="two-in-line-charts-container">
       <div class="chart-wrapper">
         <div class="chart-header">
-          <h1>Report Type Distribution ({{ selectedYear }})</h1>
+          <label>Report Type Distribution ({{ selectedYear }})</label>
         </div>
         <div v-if="loading">
           <p>Preparing report... </p>
@@ -41,7 +39,7 @@
 
       <div class="chart-wrapper">
         <div class="chart-header">
-          <label for="month-select">Bug Type Count ({{ selectedYear }}): </label>
+          <label for="month-select">Report Type Count ({{ selectedYear }}): </label>
           <select id="month-select" v-model="selectedMonth">
             <option value="All Months">All Months</option>
             <option v-for="(month, index) in availableMonths" :key="index" :value="index">
@@ -73,7 +71,7 @@
         </div>
         <div v-else>
           <VueUiHeatmap :config="configHeatmap" :dataset="datasetHeatmap" />
-          <p>Note: {{ selectedYearExcludeAllTime }} begins on a {{ firstDay }}</p>
+          <p>Note: {{ selectedYearExcludeAllTime }} begins on the first {{ firstDay }}</p>
         </div>
       </div>
     </div>
@@ -337,12 +335,14 @@ onMounted(async () => {
   align-items: center;
   min-height: 100%;
   padding: 2rem;
-  background-color: #242424;
+  background: transparent;
+  //background-color: #242424;
   color: #e0e0e0;
 
   h1 {
     font-size: 2.5rem;
     margin-bottom: 1rem;
+    text-shadow: black 2px 2px 4px;
   }
 
   p {
@@ -467,11 +467,9 @@ onMounted(async () => {
 
 .double-chart-wrapper {
   display: flex;
-  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  flex: 1 1 100%;
   max-width: 1233px;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
@@ -479,11 +477,6 @@ onMounted(async () => {
   border-top-right-radius: 0px;
   overflow: hidden;
   background: #242424;
-}
-
-.double-chart-wrapper > * {
-  flex: 1 1 50%;
-  max-width: 50%;
 }
 
 .chart-header {
@@ -542,5 +535,45 @@ onMounted(async () => {
   font-size: 1.5rem;
   text-transform: capitalize;
   font-style: italic;
+}
+
+@media (min-width: 768px) {
+  .double-chart-wrapper > * {
+    flex-wrap: nowrap;
+    flex: 1 1 50%;
+    max-width: 50%;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .infographics-page h1 {
+    text-align: center;
+    font-size: 1.5rem !important;
+  }
+
+  .chart-header h1, label, select {
+    font-size: 1rem;
+  }
+
+  .chart-header select {
+    height: 25px;
+    width: 110px;
+  }
+
+  .altered-chart-header h1, label, select {
+    font-size: 1rem !important;
+  }
+
+  .chart-wrapper {
+    flex: 1 1 100%;
+  }
+
+  .double-chart-wrapper {
+    flex-wrap: wrap;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
 }
 </style>
